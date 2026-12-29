@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silver Dollar Saloon · Way Out West (1884)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Rye&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --wood-dark: #1b100a;
+      --wood-mid: #2f1b10;
+      --wood-light: #4a2c1b;
+      --parchment: #f4e7ce;
+      --parchment-alt: #ead6b0;
+      --ink: #2a1810;
+      --ink-soft: #5c3d2e;
+      --crimson: #7c1d1d;
+      --crimson-hover: #5e1313;
+      --gold: #b8860b;
+      --gold-bright: #d9a441;
+      --green: #265933;
+      --border: #8b6843;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px 12px 48px;
+      font-family: 'Lora', Georgia, serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top, rgba(217, 164, 65, 0.14), transparent 55%),
+        repeating-linear-gradient(90deg, #1b100a 0px, #1b100a 44px, #21130c 44px, #21130c 48px, #28170e 48px, #28170e 96px);
+      min-height: 100vh;
+    }
+
+    .poster {
+      max-width: 820px;
+      margin: 0 auto;
+      background:
+        radial-gradient(ellipse at center, #f8eed9 0%, var(--parchment) 65%, #e2cba0 100%);
+      border: 4px solid var(--wood-light);
+      outline: 2px solid var(--gold);
+      outline-offset: -10px;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.75), inset 0 0 40px rgba(102, 68, 34, 0.25);
+      padding: 28px 24px 32px;
+      position: relative;
+    }
+
+    .poster.wide { max-width: 1080px; }
+
+    .header {
+      text-align: center;
+      border-bottom: 2px double var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    h1 {
+      font-family: 'Rye', serif;
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      margin: 6px 0 4px;
+      color: var(--ink);
+      letter-spacing: 1px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    h2, h3 {
+      font-family: 'Cinzel', serif;
+      color: var(--ink);
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: rgba(255, 250, 240, 0.62);
+      border: 1px solid var(--border);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 0 18px rgba(139, 104, 67, 0.12);
+    }
+
+    .card.highlight {
+      border: 2px solid var(--crimson);
+      background: rgba(255, 248, 234, 0.85);
+    }
+
+    .card.vault-locked {
+      border: 2px dashed var(--border);
+      background: rgba(234, 214, 176, 0.55);
+      text-align: center;
+    }
+
+    .card.vault-open {
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, rgba(255,248,225,0.95), rgba(242,223,182,0.85));
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border: 1px solid var(--ink);
+      background: var(--parchment-alt);
+      color: var(--ink);
+    }
+
+    .badge.si { background: #d6ead9; border-color: var(--green); color: var(--green); }
+    .badge.no { background: #f3d6d6; border-color: var(--crimson); color: var(--crimson); }
+    .badge.forse { background: #f7eccd; border-color: var(--gold); color: #7a5700; }
+    .badge.wait { background: #e6dfd4; border-color: #7c6f63; color: #5c5148; }
+
+    .char-name {
+      font-family: 'Rye', serif;
+      font-size: clamp(1.35rem, 4vw, 1.9rem);
+      color: var(--crimson);
+      margin: 6px 0 4px;
+    }
+
+    .event-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      background: var(--wood-mid);
+      color: var(--parchment);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border: 1px solid var(--gold);
+      font-size: 0.92rem;
+    }
+
+    .event-bar strong {
+      color: var(--gold-bright);
+      font-family: 'Cinzel', serif;
+      display: block;
+      font-size: 0.74rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.6px;
+      padding: 10px 18px;
+      border: 2px solid var(--ink);
+      background: var(--crimson);
+      color: #fff8eb;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: var(--crimson-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn.secondary {
+      background: var(--parchment-alt);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn.secondary:hover { background: #dfc596; }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #fffdf7;
+      border-color: var(--ink);
+    }
+    .btn.gold:hover { background: #9a6f07; }
+
+    .btn.green {
+      background: var(--green);
+      color: #fff;
+      border-color: #16381e;
+    }
+
+    .btn.sm { padding: 6px 11px; font-size: 0.76rem; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* RSVP choice buttons */
+    .rsvp-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0 18px;
+    }
+
+    .rsvp-opt {
+      padding: 12px 8px;
+      text-align: center;
+      border: 2px solid var(--border);
+      background: rgba(255,255,255,0.55);
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+
+    .rsvp-opt.active-SI { background: var(--green); color: #fff; border-color: #15361d; }
+    .rsvp-opt.active-FORSE { background: var(--gold); color: #fff; border-color: #6b4d00; }
+    .rsvp-opt.active-NO { background: var(--crimson); color: #fff; border-color: #4a0e0e; }
+
+    /* Multi-select Calendar */
+    .cal-month {
+      margin-bottom: 16px;
+    }
+    .cal-month-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: capitalize;
+      color: var(--crimson);
+      margin: 8px 0 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-head {
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      padding-bottom: 3px;
+    }
+    .cal-day {
+      border: 1px solid var(--border);
+      background: rgba(255, 252, 245, 0.85);
+      padding: 8px 2px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      user-select: none;
+      transition: all 0.12s;
+    }
+    .cal-day:hover { background: #e8cfa1; }
+    .cal-day.weekend { background: rgba(217, 164, 65, 0.16); }
+    .cal-day.selected {
+      background: var(--crimson);
+      color: #fff8eb;
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--gold-bright);
+    }
+    .cal-day.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: 'Lora', serif;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: #fffaf0;
+      color: var(--ink);
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    details {
+      border: 1px solid var(--border);
+      background: rgba(255, 250, 240, 0.5);
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+    summary {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .notice {
+      padding: 10px 14px;
+      margin-top: 12px;
+      border-left: 4px solid var(--gold);
+      background: rgba(217, 164, 65, 0.18);
+      font-size: 0.9rem;
+    }
+    .notice.ok { border-color: var(--green); background: rgba(38, 89, 51, 0.15); color: #194022; }
+    .notice.err { border-color: var(--crimson); background: rgba(124, 29, 29, 0.14); color: var(--crimson); }
+
+    /* Dashboard specific */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      text-align: center;
+      background: rgba(255, 250, 240, 0.8);
+      border: 1px solid var(--border);
+      padding: 12px 8px;
+    }
+    .kpi .num {
+      font-family: 'Rye', serif;
+      font-size: 1.8rem;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .kpi .lbl {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(139, 104, 67, 0.45);
+      vertical-align: top;
+    }
+    th {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      background: var(--parchment-alt);
+    }
+
+    .date-rank-item {
+      border: 1px solid var(--border);
+      background: rgba(255, 251, 242, 0.82);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .date-rank-item.perfect {
+      border: 2px solid var(--green);
+      background: rgba(220, 240, 224, 0.65);
+    }
+    .date-rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .bar-bg {
+      height: 8px;
+      background: rgba(139,104,67,0.22);
+      margin: 8px 0;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--crimson);
+    }
+    .date-rank-item.perfect .bar-fill { background: var(--green); }
+
+    .small-muted { font-size: 0.82rem; color: var(--ink-soft); }
+
+    /* Modal QR */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 8, 4, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--parchment);
+      border: 3px solid var(--wood-light);
+      outline: 2px solid var(--gold);
+      outline-offset: -8px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    #qrCanvasBox {
+      display: inline-block;
+      padding: 12px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      margin: 12px 0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(139,104,67,0.4);
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+    }
+    footer a { color: var(--ink-soft); }
+
+    .spinner {
+      text-align: center;
+      padding: 40px 10px;
+      font-family: 'Cinzel', serif;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 600px) {
+      .poster { padding: 20px 14px 26px; }
+      .rsvp-choices { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="poster" id="posterBox">
+  <div class="header">
+    <div class="eyebrow">Cactus Gulch · Primavera 1884 · 20° Anniversario</div>
+    <h1>Silver Dollar Saloon</h1>
+    <p class="subtitle">Way Out West — Una serata di intrighi, ricatti e delitti</p>
+  </div>
+
+  <div id="app">
+    <div class="spinner">Apertura delle porte del saloon in corso...</div>
+  </div>
+
+  <footer>
+    Silver Dollar Saloon · Cactus Gulch · <a href="?admin=1">Area Barista</a>
+  </footer>
+</div>
+
+<!-- Modal singolo QR -->
+<div class="modal-backdrop" id="qrModal" onclick="if(event.target===this) closeQrModal()">
+  <div class="modal-box">
+    <h3 id="qrModalTitle" style="margin-bottom:4px;"></h3>
+    <div id="qrModalSub" class="small-muted"></div>
+    <div id="qrCanvasBox"></div>
+    <div id="qrModalUrl" class="small-muted" style="word-break:break-all;margin-bottom:12px;"></div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn gold" onclick="downloadCurrentQr()">Scarica PNG</button>
+      <button class="btn secondary" onclick="copyCurrentQrUrl()">Copia Link</button>
+      <button class="btn secondary" onclick="closeQrModal()">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // CONFIGURAZIONE: INCOLLA QUI SOTTO L'URL DELL'APP WEB DI GOOGLE APPS SCRIPT
+  // =========================================================================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyMacLf_OJjoIhR8c84qbRvnM0-JbVSqU_jtFAJDAR3Y131Eoi3Bk1uk7__V560B6j9VQ/exec';
+  const SITE_URL = 'https://maffigabri.github.io/Way_Out_West/';
+
+  // Stato applicativo
+  const app = document.getElementById('app');
+  const posterBox = document.getElementById('posterBox');
+  const params = new URLSearchParams(window.location.search);
+  let stateGuest = null;
+  let stateEvent = null;
+  let selectedDates = new Set();
+  let selectedRsvp = 'SI';
+  let adminPassword = sessionStorage.getItem('saloon_admin_pw') || '';
+  let adminData = null;
+  let currentQrMeta = { url: '', filename: 'qr.png' };
+
+  // Utility
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function toLocalISO(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatItalianDate(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long' });
+  }
+
+  async function apiGet(queryParams) {
+    const url = API_URL + '?' + new URLSearchParams(queryParams).toString();
+    const res = await fetch(url);
+    return await res.json();
+  }
+
+  async function apiPost(payload) {
+    // text/plain evita il CORS preflight OPTIONS non supportato da Google Apps Script
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  // Avvio
+  (function init() {
+    if (!API_URL || API_URL === 'INCOLLA_QUI_URL_APPS_SCRIPT') {
+      renderSetupWarning();
+      return;
+    }
+    if (params.get('admin') === '1') {
+      posterBox.classList.add('wide');
+      renderAdminEntry();
+      return;
+    }
+    const code = (params.get('codice') || params.get('code') || '').trim();
+    if (code) {
+      loadGuest(code);
+    } else {
+      renderCodePrompt();
+    }
+  })();
+
+  function renderSetupWarning() {
+    app.innerHTML = `
+      <div class="card highlight">
+        <h2>Quasi pronto, Barista!</h2>
+        <p>Il sito su GitHub Pages funziona correttamente, ma manca ancora il collegamento al tuo Foglio Google.</p>
+        <ol>
+          <li>Completa il deployment di <strong>Google Apps Script</strong> come App Web (accesso: <em>Chiunque</em>).</li>
+          <li>Copia l'URL che inizia con <code>https://script.google.com/macros/s/.../exec</code>.</li>
+          <li>Apri <code>index.html</code> su GitHub e incollalo al posto di <code>INCOLLA_QUI_URL_APPS_SCRIPT</code>.</li>
+        </ol>
+      </div>
+    `;
+  }
+
+  function renderCodePrompt(errorMsg = '') {
+    app.innerHTML = `
+      <div class="card" style="max-width:520px;margin:0 auto;text-align:center;">
+        <h2 style="justify-content:center;">Benvenuto al Saloon</h2>
+        <p>Hai ricevuto un invito per i festeggiamenti del 20° anniversario di Cactus Gulch? Scansiona il tuo QR code personale oppure inserisci qui sotto il codice del tuo invito.</p>
+        <form onsubmit="submitManualCode(event)" style="margin-top:14px;">
+          <input type="text" id="manualCodeInput" placeholder="Es. k7m2p9x4" required style="text-align:center;font-weight:700;letter-spacing:2px;">
+          <div class="btn-row" style="justify-content:center;">
+            <button type="submit" class="btn">Entra nel Saloon</button>
+          </div>
+        </form>
+        ${errorMsg ? `<div class="notice err">${esc(errorMsg)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function submitManualCode(e) {
+    e.preventDefault();
+    const val = document.getElementById('manualCodeInput').value.trim();
+    if (val) {
+      window.location.search = '?codice=' + encodeURIComponent(val);
+    }
+  }
+
+  // =========================================================================
+  // VISTA INVITATO
+  // =========================================================================
+  async function loadGuest(code) {
+    app.innerHTML = `<div class="spinner">Il Barista sta cercando il tuo fascicolo...</div>`;
+    try {
+      const res = await apiGet({ action: 'guest', code });
+      if (!res.ok) {
+        renderCodePrompt(res.error || 'Codice invito non valido.');
+        return;
+      }
+      stateGuest = res.guest;
+      stateEvent = res.event;
+      selectedDates = new Set(stateGuest.dateDisponibili || []);
+      selectedRsvp = ['SI', 'NO', 'FORSE'].includes(stateGuest.risposta) ? stateGuest.risposta : 'SI';
+      renderGuestPage();
+    } catch (err) {
+      app.innerHTML = `<div class="notice err">Impossibile contattare il Barista. Riprova tra qualche secondo. (${esc(err.message)})</div>`;
+    }
+  }
+
+  function renderGuestPage() {
+    const g = stateGuest;
+    const ev = stateEvent;
+
+    const statusBadge = g.risposta === 'SI' ? 'si' : g.risposta === 'NO' ? 'no' : g.risposta === 'FORSE' ? 'forse' : 'wait';
+
+    const vaultHtml = g.pdfSbloccato && g.linkPdfCompleto
+      ? `
+        <div class="card vault-open">
+          <div class="eyebrow" style="color:var(--green);">🔓 Cassaforte Aperta dal Barista</div>
+          <h2 style="justify-content:center;border:none;margin:6px 0;">Il tuo Libretto Segreto è pronto!</h2>
+          <p style="margin-top:0;">Contiene la tua storia personale, gli obiettivi, le abilità speciali, il tuo <strong>Segreto</strong> e il tuo <strong>Indizio</strong>.</p>
+          <div class="btn-row" style="justify-content:center;">
+            <a class="btn gold" href="${esc(g.linkPdfCompleto)}" target="_blank" rel="noopener">📜 Apri / Scarica il Libretto Completo (PDF)</a>
+          </div>
+          <p class="small-muted" style="margin-top:12px;"><strong>Regola d'oro:</strong> non rivelare a nessuno i dettagli del tuo libretto prima dell'inizio della serata!</p>
+        </div>
+      `
+      : `
+        <div class="card vault-locked">
+          <div class="eyebrow">🔒 Cassaforte Sigillata</div>
+          <h2 style="justify-content:center;border:none;margin:6px 0;">Libretto Segreto del Personaggio</h2>
+          <p style="margin:0;">Il PDF completo del tuo personaggio (con obiettivi, segreti e abilità) verrà sbloccato dal Barista qui su questa stessa pagina non appena la data sarà confermata.</p>
+          ${g.linkPdfAnteprima ? `
+            <div class="btn-row" style="justify-content:center;">
+              <a class="btn secondary" href="${esc(g.linkPdfAnteprima)}" target="_blank" rel="noopener">📄 Scarica Anteprima Iniziale (PDF)</a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+    app.innerHTML = `
+      <div class="event-bar">
+        <div>
+          <strong>Data della serata</strong>
+          ${ev.dataConfermata ? esc(ev.dataConfermata) : 'In definizione (indica sotto i tuoi giorni liberi!)'}
+        </div>
+        <div>
+          <strong>Luogo</strong>
+          ${esc(ev.luogo || 'Silver Dollar Saloon')}
+        </div>
+      </div>
+
+      <div class="card highlight">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>Benvenuto/a, <strong>${esc(g.nomeInvitato)}</strong></span>
+          <span class="badge ${statusBadge}">Stato: ${esc(g.risposta)}</span>
+        </div>
+        <div class="small-muted" style="margin-top:10px;">Questa sera interpreterai il ruolo di:</div>
+        <div class="char-name">${esc(g.personaggio)}</div>
+        <div style="margin-bottom:10px;">
+          <span class="badge">${esc(g.categoria)}</span>
+          <span style="margin-left:8px;font-style:italic;">${esc(g.ruoloBreve)}</span>
+        </div>
+        <div style="background:rgba(234,214,176,0.55);padding:12px;border-left:3px solid var(--crimson);">
+          <strong>🎩 Consigli per il costume:</strong><br>
+          ${esc(g.consigliCostume)}
+          <div class="small-muted" style="margin-top:6px;">
+            Sono solo suggerimenti: vestiti come ti senti a tuo agio, ma il tema western rende le foto spettacolari!
+            <strong>Sicurezza:</strong> non portare repliche di pistole o armi reali; nel gioco contano solo le carte oggetto ufficiali.
+          </div>
+        </div>
+      </div>
+
+      ${vaultHtml}
+
+      <div class="card">
+        <h2>📰 Bacheca di Cactus Gulch (Info & Anteprima)</h2>
+        <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
+          ${ev.linkGazette ? `<a class="btn secondary" href="${esc(ev.linkGazette)}" target="_blank" rel="noopener">📰 Cactus Gulch Gazette (26 Aprile 1884)</a>` : ''}
+          ${ev.linkGuidaGioco ? `<a class="btn secondary" href="${esc(ev.linkGuidaGioco)}" target="_blank" rel="noopener">📖 Come giocare a una serata con delitto</a>` : ''}
+        </div>
+
+        <details open>
+          <summary>Antefatto della serata (Primavera 1884)</summary>
+          <p style="margin-bottom:0;">
+            È la primavera del 1884. Cactus Gulch, fondata 20 anni fa, si prepara a festeggiare il proprio <strong>20° anniversario</strong> al <em>Silver Dollar Saloon</em> mentre la ferrovia sta finalmente per arrivare in città.
+            Ma sotto l'aria di festa covano forti tensioni: dispute terriere su <em>Fat Bull Range</em>, una losca partita a carte, strani forestieri e attriti con la popolazione locale dei Naptaya...
+          </p>
+        </details>
+
+        <details>
+          <summary>Regole essenziali della serata</summary>
+          <ul style="margin-bottom:0;padding-left:18px;">
+            <li><strong>Durata:</strong> circa 3 ore di gioco, più 20 minuti iniziali per leggere il libretto e ricevere la busta con oggetti e denaro di gioco.</li>
+            <li><strong>La parola del Barista è legge:</strong> per azioni insolite, combattimenti o dubbi rivolgiti sempre al Barista.</li>
+            <li><strong>Carte oggetto e denaro:</strong> gli unici oggetti validi in gioco sono quelli sulle carte nella tua busta; il denaro si usa per tangenti, ricatti e accordi.</li>
+            <li><strong>Raggiungere gli obiettivi:</strong> parla con tutti, stringi alleanze, usa le tue abilità e ricorda che nessuno può morire prima che sia stata emessa la sentenza.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>📅 Conferma presenza & Giorni disponibili</h2>
+        <p class="small-muted" style="margin-top:0;">Conferma la tua partecipazione e clicca su <strong>tutti i giorni in cui sei disponibile</strong> nei prossimi ${ev.giorniFinestra} giorni. Puoi riaprire il tuo QR e aggiornare la scelta quando vuoi.</p>
+
+        <div class="rsvp-choices">
+          <div class="rsvp-opt" id="opt-SI" onclick="setRsvp('SI')">✅ Ci sarò!</div>
+          <div class="rsvp-opt" id="opt-FORSE" onclick="setRsvp('FORSE')">🤔 Forse</div>
+          <div class="rsvp-opt" id="opt-NO" onclick="setRsvp('NO')">❌ Non riesco</div>
+        </div>
+
+        <div id="calendarSection">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong id="selectedCountLabel">Date selezionate: 0</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn secondary sm" onclick="selectWeekends()">Seleziona Ven-Sab-Dom</button>
+              <button type="button" class="btn secondary sm" onclick="clearDates()">Azzera date</button>
+            </div>
+          </div>
+          <div id="calendarContainer"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="allergieInput"><strong>Allergie alimentari, intolleranze o note per il Barista:</strong></label>
+          <textarea id="allergieInput" placeholder="Es. vegetariano, intollerante al lattosio, arrivo verso le 20:30...">${esc(g.allergieNote)}</textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn" id="saveRsvpBtn" onclick="saveGuestRsvp()">Salva risposta nel Libro Mastro</button>
+        </div>
+        <div id="rsvpFeedback"></div>
+      </div>
+    `;
+
+    renderCalendar();
+    updateRsvpUI();
+  }
+
+  function setRsvp(val) {
+    selectedRsvp = val;
+    updateRsvpUI();
+  }
+
+  function updateRsvpUI() {
+    ['SI', 'FORSE', 'NO'].forEach(v => {
+      const el = document.getElementById('opt-' + v);
+      if (!el) return;
+      el.className = 'rsvp-opt' + (selectedRsvp === v ? ' active-' + v : '');
+    });
+    const calSec = document.getElementById('calendarSection');
+    if (calSec) {
+      calSec.style.display = selectedRsvp === 'NO' ? 'none' : 'block';
+    }
+    const lbl = document.getElementById('selectedCountLabel');
+    if (lbl) lbl.textContent = `Date selezionate: ${selectedDates.size}`;
+  }
+
+  function getWindowDates() {
+    const days = (stateEvent && stateEvent.giorniFinestra) ? stateEvent.giorniFinestra : 30;
+    const list = [];
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+    for (let i = 0; i <= days; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      list.push(d);
+    }
+    return list;
+  }
+
+  function renderCalendar() {
+    const container = document.getElementById('calendarContainer');
+    if (!container) return;
+    const dates = getWindowDates();
+
+    // Raggruppa per anno-mese
+    const months = new Map();
+    dates.forEach(d => {
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      if (!months.has(key)) months.set(key, []);
+      months.get(key).push(d);
+    });
+
+    const weekHeads = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+    let html = '';
+
+    months.forEach(dayList => {
+      const monthLabel = dayList[0].toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+      html += `<div class="cal-month"><div class="cal-month-title">${esc(monthLabel)}</div><div class="cal-grid">`;
+      weekHeads.forEach(w => { html += `<div class="cal-head">${w}</div>`; });
+
+      const firstOffset = (dayList[0].getDay() + 6) % 7; // Lunedì = 0
+      for (let e = 0; e < firstOffset; e++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      dayList.forEach(d => {
+        const iso = toLocalISO(d);
+        const dow = d.getDay();
+        const isWeekend = dow === 5 || dow === 6 || dow === 0;
+        const isSel = selectedDates.has(iso);
+        html += `<div class="cal-day ${isWeekend ? 'weekend' : ''} ${isSel ? 'selected' : ''}" onclick="toggleDate('${iso}')">${d.getDate()}</div>`;
+      });
+      html += `</div></div>`;
+    });
+
+    container.innerHTML = html;
+    updateRsvpUI();
+  }
+
+  function toggleDate(iso) {
+    if (selectedDates.has(iso)) selectedDates.delete(iso);
+    else selectedDates.add(iso);
+    renderCalendar();
+  }
+
+  function selectWeekends() {
+    getWindowDates().forEach(d => {
+      const dow = d.getDay();
+      if (dow === 5 || dow === 6 || dow === 0) selectedDates.add(toLocalISO(d));
+    });
+    renderCalendar();
+  }
+
+  function clearDates() {
+    selectedDates.clear();
+    renderCalendar();
+  }
+
+  async function saveGuestRsvp() {
+    const btn = document.getElementById('saveRsvpBtn');
+    const fb = document.getElementById('rsvpFeedback');
+    const note = document.getElementById('allergieInput').value.trim();
+
+    if (selectedRsvp === 'SI' && selectedDates.size === 0) {
+      fb.innerHTML = `<div class="notice err">Seleziona almeno un giorno sul calendario in cui saresti disponibile!</div>`;
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Salvataggio in corso...';
+    fb.innerHTML = '';
+
+    try {
+      const res = await apiPost({
+        action: 'rsvp',
+        code: stateGuest.codice,
+        risposta: selectedRsvp,
+        dateDisponibili: selectedRsvp === 'NO' ? [] : Array.from(selectedDates).sort(),
+        allergieNote: note
+      });
+      if (res.ok) {
+        stateGuest.risposta = selectedRsvp;
+        stateGuest.dateDisponibili = selectedRsvp === 'NO' ? [] : Array.from(selectedDates).sort();
+        stateGuest.allergieNote = note;
+        fb.innerHTML = `<div class="notice ok">✅ Risposta registrata (${esc(res.updatedAt)})! Grazie, il Barista ha preso nota.</div>`;
+      } else {
+        fb.innerHTML = `<div class="notice err">Errore: ${esc(res.error)}</div>`;
+      }
+    } catch (err) {
+      fb.innerHTML = `<div class="notice err">Errore di connessione: ${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Salva risposta nel Libro Mastro';
+    }
+  }
+
+  // =========================================================================
+  // DASHBOARD DEL BARISTA (?admin=1)
+  // =========================================================================
+  function renderAdminEntry(errMsg = '') {
+    if (adminPassword) {
+      loadAdminDashboard();
+      return;
+    }
+    app.innerHTML = `
+      <div class="card" style="max-width:440px;margin:0 auto;text-align:center;">
+        <h2 style="justify-content:center;">🔑 Accesso del Barista</h2>
+        <p class="small-muted">Inserisci la <code>PASSWORD_BARISTA</code> impostata nel tuo Foglio Google.</p>
+        <form onsubmit="submitAdminLogin(event)">
+          <input type="password" id="adminPwInput" placeholder="Password" required>
+          <div class="btn-row" style="justify-content:center;">
+            <button type="submit" class="btn">Apri Dashboard</button>
+          </div>
+        </form>
+        ${errMsg ? `<div class="notice err">${esc(errMsg)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function submitAdminLogin(e) {
+    e.preventDefault();
+    adminPassword = document.getElementById('adminPwInput').value;
+    loadAdminDashboard();
+  }
+
+  function adminLogout() {
+    adminPassword = '';
+    sessionStorage.removeItem('saloon_admin_pw');
+    renderAdminEntry();
+  }
+
+  async function loadAdminDashboard() {
+    app.innerHTML = `<div class="spinner">Caricamento del Registro del Barista...</div>`;
+    try {
+      const res = await apiPost({ action: 'admin_get', password: adminPassword });
+      if (!res.ok) {
+        adminPassword = '';
+        sessionStorage.removeItem('saloon_admin_pw');
+        renderAdminEntry(res.error || 'Password errata.');
+        return;
+      }
+      sessionStorage.setItem('saloon_admin_pw', adminPassword);
+      adminData = res;
+      renderAdminDashboard();
+    } catch (err) {
+      app.innerHTML = `<div class="notice err">Errore di connessione: ${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderAdminDashboard() {
+    const guests = adminData.guests || [];
+    const set = adminData.settings || {};
+    const baseUrl = (set.URL_SITO_GITHUB || SITE_URL).replace(/\/?$/, '/');
+
+    const countSi = guests.filter(g => g.risposta === 'SI').length;
+    const countForse = guests.filter(g => g.risposta === 'FORSE').length;
+    const countNo = guests.filter(g => g.risposta === 'NO').length;
+    const countWait = guests.length - countSi - countForse - countNo;
+    const isGlobalOpen = (set.SBLOCCO_GLOBALE_PDF || 'NO').toUpperCase() === 'SI';
+
+    // Calcolo classifica date
+    const dateMap = new Map();
+    const activeGuests = guests.filter(g => g.risposta !== 'NO');
+    const confirmedGuests = guests.filter(g => g.risposta === 'SI');
+
+    guests.forEach(g => {
+      if (g.risposta === 'NO') return;
+      (g.dateDisponibili || []).forEach(iso => {
+        if (!dateMap.has(iso)) dateMap.set(iso, { iso, si: [], forse: [] });
+        if (g.risposta === 'SI') dateMap.get(iso).si.push(g);
+        else if (g.risposta === 'FORSE') dateMap.get(iso).forse.push(g);
+      });
+    });
+
+    const rankedDates = Array.from(dateMap.values()).sort((a, b) => {
+      if (b.si.length !== a.si.length) return b.si.length - a.si.length;
+      if (b.forse.length !== a.forse.length) return b.forse.length - a.forse.length;
+      return a.iso.localeCompare(b.iso);
+    });
+
+    const topDatesHtml = rankedDates.length === 0
+      ? `<p class="small-muted">Nessuna data selezionata ancora dagli invitati.</p>`
+      : rankedDates.slice(0, 12).map(item => {
+          const allConfirmedOk = confirmedGuests.length > 0 && item.si.length === confirmedGuests.length;
+          const allInvitedOk = guests.length > 0 && item.si.length === guests.length;
+          const pct = Math.round((item.si.length / Math.max(guests.length, 1)) * 100);
+          const presentIds = new Set([...item.si, ...item.forse].map(x => x.codice));
+          const missingConfirmed = confirmedGuests.filter(g => !presentIds.has(g.codice)).map(g => g.nomeInvitato);
+          const waitingList = guests.filter(g => g.risposta === 'In attesa').map(g => g.nomeInvitato);
+          const labelData = formatItalianDate(item.iso);
+
+          return `
+            <div class="date-rank-item ${allConfirmedOk ? 'perfect' : ''}">
+              <div class="date-rank-top">
+                <div>
+                  <strong style="font-family:'Cinzel',serif;text-transform:capitalize;">${esc(labelData)}</strong>
+                  ${allInvitedOk ? `<span class="badge si" style="margin-left:6px;">TUTTI I ${guests.length} INVITATI!</span>` :
+                    allConfirmedOk ? `<span class="badge si" style="margin-left:6px;">Tutti i Sì presenti (${item.si.length}/${confirmedGuests.length})</span>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong>${item.si.length} Sì</strong>
+                  ${item.forse.length ? `<span class="small-muted">(+${item.forse.length} Forse)</span>` : ''}
+                  <button class="btn secondary sm" onclick="pickConfirmedDate('${esc(labelData)}')">Usa questa data</button>
+                </div>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+              <div class="small-muted">
+                <strong>Disponibili:</strong> ${item.si.map(g => esc(g.nomeInvitato)).join(', ') || '—'}
+                ${item.forse.length ? ` · <em>Forse: ${item.forse.map(g => esc(g.nomeInvitato)).join(', ')}</em>` : ''}
+              </div>
+              ${missingConfirmed.length ? `<div class="small-muted" style="color:var(--crimson);"><strong>Mancano tra i Sì:</strong> ${missingConfirmed.map(esc).join(', ')}</div>` : ''}
+              ${waitingList.length ? `<div class="small-muted"><strong>Devono ancora rispondere:</strong> ${waitingList.map(esc).join(', ')}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+    const rowsHtml = guests.map(g => {
+      const bCls = g.risposta === 'SI' ? 'si' : g.risposta === 'NO' ? 'no' : g.risposta === 'FORSE' ? 'forse' : 'wait';
+      const inviteUrl = `${baseUrl}?codice=${encodeURIComponent(g.codice)}`;
+      const isEffOpen = g.sbloccoSingolo === 'SI' || (g.sbloccoSingolo === 'AUTO' && isGlobalOpen);
+
+      return `
+        <tr>
+          <td>
+            <strong>${esc(g.nomeInvitato)}</strong><br>
+            <span class="small-muted">Codice: <code>${esc(g.codice)}</code></span>
+          </td>
+          <td>
+            <strong>${esc(g.personaggio)}</strong><br>
+            <span class="small-muted">${esc(g.categoria)} ${g.haPdfCompleto ? '· 📄 PDF ok' : '· ⚠️ Link PDF mancante'}</span>
+          </td>
+          <td>
+            <span class="badge ${bCls}">${esc(g.risposta)}</span><br>
+            <span class="small-muted">${g.dateDisponibili.length} date scelte</span>
+            ${g.allergieNote ? `<div class="small-muted" style="margin-top:4px;color:var(--crimson);">🍽️ ${esc(g.allergieNote)}</div>` : ''}
+          </td>
+          <td>
+            <select onchange="updateGuestLock('${esc(g.codice)}', this.value)" style="width:auto;padding:5px;font-size:0.8rem;">
+              <option value="AUTO" ${g.sbloccoSingolo === 'AUTO' ? 'selected' : ''}>AUTO (${isGlobalOpen ? 'Aperto' : 'Chiuso'})</option>
+              <option value="SI" ${g.sbloccoSingolo === 'SI' ? 'selected' : ''}>🔓 Sbloccato (SI)</option>
+              <option value="NO" ${g.sbloccoSingolo === 'NO' ? 'selected' : ''}>🔒 Bloccato (NO)</option>
+            </select>
+            <div class="small-muted" style="margin-top:3px;">Attuale: ${isEffOpen ? '🔓 Vede PDF' : '🔒 Solo anteprima'}</div>
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn gold sm" onclick="openQrModal('${esc(g.nomeInvitato)}','${esc(g.personaggio)}','${esc(inviteUrl)}','${esc(g.codice)}')">QR</button>
+              <button class="btn secondary sm" onclick="copyText('${esc(inviteUrl)}', this)">Copia</button>
+              <a class="btn secondary sm" href="${esc(inviteUrl)}" target="_blank">Apri</a>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    app.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 style="margin:0;border:none;">🎩 Dashboard del Barista</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary sm" onclick="loadAdminDashboard()">↻ Aggiorna dati</button>
+          <button class="btn gold sm" onclick="printAllQrs()">🖨️ Foglio con tutti i QR</button>
+          <button class="btn secondary sm" onclick="adminLogout()">Esci</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="num">${guests.length}</div><div class="lbl">Invitati</div></div>
+        <div class="kpi"><div class="num" style="color:var(--green);">${countSi}</div><div class="lbl">Confermati (Sì)</div></div>
+        <div class="kpi"><div class="num" style="color:var(--gold);">${countForse}</div><div class="lbl">Forse</div></div>
+        <div class="kpi"><div class="num" style="color:var(--crimson);">${countNo}</div><div class="lbl">No</div></div>
+        <div class="kpi"><div class="num">${countWait}</div><div class="lbl">In attesa</div></div>
+      </div>
+
+      <div class="card highlight">
+        <h2>🔓 Cassaforte PDF & Dettagli Serata</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(139,104,67,0.35);margin-bottom:14px;">
+          <div>
+            <strong>Stato Globale Libretti Completi:</strong>
+            ${isGlobalOpen
+              ? `<span class="badge si" style="margin-left:6px;">🔓 SBLOCCATI PER TUTTI</span>`
+              : `<span class="badge no" style="margin-left:6px;">🔒 BLOCCATI (SOLO ANTEPRIMA)</span>`}
+            <div class="small-muted" style="margin-top:4px;">Quando attivi lo sblocco, tutti gli invitati in modalità AUTO vedranno subito il tasto per scaricare il proprio libretto completo.</div>
+          </div>
+          <button class="btn ${isGlobalOpen ? 'secondary' : 'green'}" onclick="toggleGlobalPdf(${!isGlobalOpen})">
+            ${isGlobalOpen ? '🔒 Richiudi Cassaforte' : '🔓 Sblocca PDF per tutti'}
+          </button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px,1fr));gap:12px;">
+          <div>
+            <label class="small-muted"><strong>Data confermata (visibile a tutti in cima al sito)</strong></label>
+            <input type="text" id="setDataInput" value="${esc(set.DATA_CONFERMATA || '')}" placeholder="Es. Sabato 16 Maggio, ore 20:00">
+          </div>
+          <div>
+            <label class="small-muted"><strong>Luogo della serata</strong></label>
+            <input type="text" id="setLuogoInput" value="${esc(set.LUOGO || '')}" placeholder="Es. Casa di Gabri, Via ...">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="saveEventSettings()">Salva Data e Luogo</button>
+          <span id="adminSettingsFb" class="small-muted" style="align-self:center;"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📆 Quando ci siete tutti? (Classifica Date)</h2>
+        ${topDatesHtml}
+      </div>
+
+      <div class="card">
+        <h2>👥 Lista Invitati, Sblocco Singolo & QR Code</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invitato</th>
+                <th>Personaggio</th>
+                <th>Risposta & Note</th>
+                <th>Vista PDF</th>
+                <th>Invito / QR</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function pickConfirmedDate(label) {
+    const inp = document.getElementById('setDataInput');
+    if (inp) {
+      inp.value = label.charAt(0).toUpperCase() + label.slice(1) + ', ore 20:00';
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+    }
+  }
+
+  async function toggleGlobalPdf(openNow) {
+    const fb = document.getElementById('adminSettingsFb');
+    if (fb) fb.textContent = 'Aggiornamento cassaforte...';
+    const res = await apiPost({
+      action: 'admin_update_settings',
+      password: adminPassword,
+      updates: { SBLOCCO_GLOBALE_PDF: openNow ? 'SI' : 'NO' }
+    });
+    if (res.ok) loadAdminDashboard();
+    else alert('Errore: ' + res.error);
+  }
+
+  async function saveEventSettings() {
+    const fb = document.getElementById('adminSettingsFb');
+    fb.textContent = 'Salvataggio...';
+    const res = await apiPost({
+      action: 'admin_update_settings',
+      password: adminPassword,
+      updates: {
+        DATA_CONFERMATA: document.getElementById('setDataInput').value,
+        LUOGO: document.getElementById('setLuogoInput').value,
+        URL_SITO_GITHUB: SITE_URL
+      }
+    });
+    if (res.ok) {
+      fb.textContent = '✅ Salvato!';
+      adminData.settings.DATA_CONFERMATA = document.getElementById('setDataInput').value;
+      adminData.settings.LUOGO = document.getElementById('setLuogoInput').value;
+    } else {
+      fb.textContent = 'Errore: ' + res.error;
+    }
+  }
+
+  async function updateGuestLock(code, mode) {
+    const res = await apiPost({
+      action: 'admin_update_guest_lock',
+      password: adminPassword,
+      code, mode
+    });
+    if (res.ok) loadAdminDashboard();
+    else alert('Errore: ' + res.error);
+  }
+
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copiato!';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    });
+  }
+
+  // =========================================================================
+  // GENERATORE QR CODE STATICI
+  // =========================================================================
+  function openQrModal(nome, personaggio, url, codice) {
+    document.getElementById('qrModalTitle').textContent = nome;
+    document.getElementById('qrModalSub').textContent = `${personaggio} · Codice: ${codice}`;
+    document.getElementById('qrModalUrl').textContent = url;
+    const box = document.getElementById('qrCanvasBox');
+    box.innerHTML = '';
+    new QRCode(box, {
+      text: url,
+      width: 220,
+      height: 220,
+      colorDark: '#2a1810',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    currentQrMeta = {
+      url,
+      filename: `QR_${nome.replace(/[^a-z0-9]/gi, '_')}_${personaggio.replace(/[^a-z0-9]/gi, '_')}.png`
+    };
+    document.getElementById('qrModal').classList.add('open');
+  }
+
+  function closeQrModal() {
+    document.getElementById('qrModal').classList.remove('open');
+  }
+
+  function downloadCurrentQr() {
+    const canvas = document.querySelector('#qrCanvasBox canvas');
+    const img = document.querySelector('#qrCanvasBox img');
+    const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+    if (!dataUrl) return;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = currentQrMeta.filename;
+    a.click();
+  }
+
+  function copyCurrentQrUrl() {
+    navigator.clipboard.writeText(currentQrMeta.url).then(() => alert('Link copiato negli appunti!'));
+  }
+
+  function printAllQrs() {
+    if (!adminData || !adminData.guests) return;
+    const baseUrl = (adminData.settings.URL_SITO_GITHUB || SITE_URL).replace(/\/?$/, '/');
+    const w = window.open('', '_blank');
+    const itemsHtml = adminData.guests.map((g, i) => `
+      <div class="qr-card">
+        <div class="t1">${esc(g.nomeInvitato)}</div>
+        <div class="t2">${esc(g.personaggio)}</div>
+        <div id="pqr-${i}" class="qr-slot"></div>
+        <div class="t3">Codice: <strong>${esc(g.codice)}</strong></div>
+      </div>
+    `).join('');
+
+    w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
+      <title>QR Inviti - Silver Dollar Saloon</title>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+      <style>
+        body { font-family: Georgia, serif; padding: 20px; color: #2a1810; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .qr-card { border: 2px dashed #8b6843; padding: 14px; text-align: center; page-break-inside: avoid; }
+        .t1 { font-weight: bold; font-size: 16px; }
+        .t2 { font-size: 13px; color: #7c1d1d; margin-bottom: 10px; }
+        .qr-slot { display: inline-block; }
+        .t3 { font-size: 12px; margin-top: 8px; }
+        @media print { .no-print { display: none; } }
+      </style>
+    </head><body>
+      <div class="top no-print">
+        <h2>QR Code Statici · Silver Dollar Saloon</h2>
+        <button onclick="window.print()" style="padding:10px 18px;font-size:15px;cursor:pointer;">🖨️ Stampa / Salva come PDF</button>
+      </div>
+      <div class="grid">${itemsHtml}</div>
+      <script>
+        const guests = ${JSON.stringify(adminData.guests.map(g => ({ url: baseUrl + '?codice=' + encodeURIComponent(g.codice) })))};
+        guests.forEach((g, i) => {
+          new QRCode(document.getElementById('pqr-' + i), { text: g.url, width: 140, height: 140, colorDark: '#2a1810', colorLight: '#ffffff' });
+        });
+      <\/script>
+    </body></html>`);
+    w.document.close();
+  }
+</script>
+</body>
+</html>
