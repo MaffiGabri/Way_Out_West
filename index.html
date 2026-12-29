@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Rye&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
       --wood-dark: #1b100a;
@@ -179,7 +181,7 @@
 
     .btn:hover { background: var(--crimson-hover); }
     .btn:active { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn.secondary { background: var(--parchment-alt); color: var(--ink); border-color: var(--border); }
     .btn.secondary:hover { background: #dfc596; }
     .btn.gold { background: var(--gold); color: #fffdf7; border-color: var(--ink); }
@@ -189,7 +191,7 @@
     .btn.wa:hover { background: #166127; }
     .btn.sm { padding: 6px 10px; font-size: 0.75rem; }
 
-    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; align-items: center; }
 
     /* Tabs */
     .admin-tabs {
@@ -211,11 +213,7 @@
       cursor: pointer;
       margin-bottom: -2px;
     }
-    .tab-btn.active {
-      background: var(--crimson);
-      color: #fff8eb;
-      border-color: var(--ink);
-    }
+    .tab-btn.active { background: var(--crimson); color: #fff8eb; border-color: var(--ink); }
 
     /* RSVP choice buttons */
     .rsvp-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 18px; }
@@ -273,6 +271,16 @@
     }
     textarea { min-height: 76px; resize: vertical; }
 
+    .opt-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+    }
+    .opt-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .opt-checks input[type="checkbox"] { accent-color: var(--crimson); width: 16px; height: 16px; }
+
     details {
       border: 1px solid var(--border);
       background: rgba(255, 250, 240, 0.5);
@@ -310,29 +318,15 @@
     .date-rank-item.perfect .bar-fill { background: var(--green); }
     .small-muted { font-size: 0.82rem; color: var(--ink-soft); }
 
-    /* Regia Serata: Timers & Checklist */
+    /* Regia Serata */
     .timer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .timer-card {
-      border: 2px solid var(--border);
-      background: #fffaf0;
-      padding: 12px;
-      text-align: center;
-    }
-    .timer-card.done {
-      border-color: var(--crimson);
-      background: #f8dada;
-      animation: pulseAlert 1s infinite alternate;
-    }
+    .timer-card { border: 2px solid var(--border); background: #fffaf0; padding: 12px; text-align: center; }
+    .timer-card.done { border-color: var(--crimson); background: #f8dada; animation: pulseAlert 1s infinite alternate; }
     @keyframes pulseAlert {
       from { box-shadow: 0 0 0 rgba(124,29,29,0.2); }
       to { box-shadow: 0 0 18px rgba(124,29,29,0.65); }
     }
-    .timer-clock {
-      font-family: 'Rye', serif;
-      font-size: 1.9rem;
-      color: var(--crimson);
-      margin: 6px 0;
-    }
+    .timer-clock { font-family: 'Rye', serif; font-size: 1.9rem; color: var(--crimson); margin: 6px 0; }
     .check-item {
       display: flex;
       gap: 10px;
@@ -437,11 +431,15 @@
 
   let adminPassword = sessionStorage.getItem('saloon_admin_pw') || '';
   let adminData = null;
-  let adminTab = 'overview'; // 'overview' | 'regia'
-  let waTemplate = 'invito'; // 'invito' | 'sollecito' | 'sblocco'
+  let adminTab = 'overview';
+  let waTemplate = 'invito';
   let currentQrMeta = { url: '', filename: 'qr.png' };
 
-  // Stato Regia Serata (timer multipli + checklist salvata in localStorage)
+  // Stato PDF Invito caricato dal Barista
+  let invitePdfBytes = null;
+  let invitePdfInfo = { name: '', pageCount: 0 };
+
+  // Stato Regia Serata
   let regiaTimers = [];
   let regiaTimerTick = null;
   const REGIA_STEPS = [
@@ -466,6 +464,14 @@
       .replace(/'/g, '&#39;');
   }
 
+  function toWinAnsi(str) {
+    return String(str || '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+  }
+
   function toLocalISO(d) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -477,6 +483,28 @@
     const [y, m, d] = iso.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
     return dt.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long' });
+  }
+
+  function sanitizeFilename(str) {
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    const bin = atob(base64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
   async function apiGet(queryParams) {
@@ -565,11 +593,10 @@
   // CALENDARIO .ICS & GOOGLE CALENDAR PER INVITATI
   // =========================================================================
   function parseCalStartEnd(isoLocal) {
-    // Formato atteso: YYYY-MM-DDTHH:mm
     const m = String(isoLocal || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     if (!m) return null;
     const start = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0);
-    const end = new Date(start.getTime() + 3.5 * 60 * 60 * 1000); // 3h 30m
+    const end = new Date(start.getTime() + 3.5 * 60 * 60 * 1000);
     const fmt = d =>
       d.getFullYear() +
       String(d.getMonth() + 1).padStart(2, '0') +
@@ -617,12 +644,7 @@
       'END:VCALENDAR'
     ].join('\r\n');
 
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'Way_Out_West_Saloon.ics';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    triggerBlobDownload(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'Way_Out_West_Saloon.ics');
   }
 
   // =========================================================================
@@ -897,7 +919,6 @@
         stateGuest.dateDisponibili = selectedRsvp === 'NO' ? [] : Array.from(selectedDates).sort();
         stateGuest.allergieNote = note;
 
-        // Aggiorna subito il badge stato in alto
         const badge = document.getElementById('guestStatusBadge');
         if (badge) {
           badge.className = 'badge ' + getStatusClass(selectedRsvp);
@@ -996,11 +1017,8 @@
     `;
 
     const tabContent = document.getElementById('adminTabContent');
-    if (adminTab === 'regia') {
-      renderRegiaTab(tabContent);
-    } else {
-      renderOverviewTab(tabContent, guests, set);
-    }
+    if (adminTab === 'regia') renderRegiaTab(tabContent);
+    else renderOverviewTab(tabContent, guests, set);
   }
 
   function renderOverviewTab(container, guests, set) {
@@ -1013,7 +1031,7 @@
     const countWait = guests.length - countSi - countForse - countNo;
     const isGlobalOpen = (set.SBLOCCO_GLOBALE_PDF || 'NO').toUpperCase() === 'SI';
 
-    // Classifica date (filtra automaticamente le date passate)
+    // Classifica date future
     const dateMap = new Map();
     const confirmedGuests = guests.filter(g => g.risposta === 'SI');
     let hiddenPastCount = 0;
@@ -1069,6 +1087,12 @@
             </div>
           `;
         }).join('');
+
+    const guestSelectOptions = guests.map((g, i) =>
+      `<option value="${i}">${esc(g.nomeInvitato)} — ${esc(g.personaggio)}</option>`
+    ).join('');
+
+    const pdfLoaded = !!invitePdfBytes;
 
     const rowsHtml = guests.map((g, idx) => {
       const bCls = getStatusClass(g.risposta);
@@ -1150,8 +1174,47 @@
         </div>
         <div class="btn-row">
           <button class="btn" onclick="saveEventSettings()">Salva Data, Calendario e Luogo</button>
-          <span id="adminSettingsFb" class="small-muted" style="align-self:center;"></span>
+          <span id="adminSettingsFb" class="small-muted"></span>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>📄 Timbra il tuo PDF Invito (QR e Codice al centro dell'ultima pagina)</h2>
+        <p class="small-muted" style="margin-top:0;">
+          Carica il tuo file <strong>Way out West - Invito Italiano.pdf</strong> (quello con l'ultima pagina vuota): aggiungerò automaticamente il <strong>QR code e il codice personale centrati sull'ultima pagina</strong> per ogni invitato, direttamente sul tuo dispositivo.
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+          <input type="file" id="invitePdfFile" accept="application/pdf" onchange="handleInvitePdfUpload(event)" style="max-width:380px;background:#fffaf0;padding:8px;border:1px solid var(--border);">
+          <span id="pdfLoadStatus" class="small-muted">
+            ${pdfLoaded
+              ? `✅ Caricato: <strong>${esc(invitePdfInfo.name)}</strong> (${invitePdfInfo.pageCount} pagine · il QR andrà al centro di pagina ${invitePdfInfo.pageCount})`
+              : 'Nessun PDF caricato.'}
+          </span>
+        </div>
+
+        <div class="opt-checks">
+          <label><input type="checkbox" id="pdfOptShowName" checked> Mostra Nome e Personaggio sopra al QR</label>
+          <label><input type="checkbox" id="pdfOptShowFrame" checked> Cornice stile Saloon</label>
+          <label><input type="checkbox" id="pdfOptShowUrl" checked> Mostra link esteso sotto al codice</label>
+          <label>
+            Dimensione QR:
+            <select id="pdfOptQrSize" style="width:auto;padding:4px 8px;font-size:0.84rem;">
+              <option value="normal" selected>Normale</option>
+              <option value="large">Grande</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn gold" id="btnGenZip" onclick="downloadAllStampedZip()" ${pdfLoaded ? '' : 'disabled'}>📦 Scarica ZIP (${guests.length} PDF singoli)</button>
+          <button type="button" class="btn" id="btnGenMerged" onclick="downloadMergedStampedPdf()" ${pdfLoaded ? '' : 'disabled'}>🖨️ Scarica 1 PDF unico da stampare</button>
+          <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select id="singlePdfGuestSel" style="width:auto;padding:7px 10px;font-size:0.82rem;">${guestSelectOptions}</select>
+            <button type="button" class="btn secondary sm" id="btnGenSingle" onclick="downloadSingleStampedPdf()" ${pdfLoaded ? '' : 'disabled'}>📄 Prova su 1 invitato</button>
+          </span>
+        </div>
+        <div id="pdfGenProgress" class="small-muted" style="margin-top:8px;"></div>
       </div>
 
       <div class="card">
@@ -1190,6 +1253,300 @@
     `;
   }
 
+  // =========================================================================
+  // TIMBRATURA PDF INVITO (ULTIMA PAGINA CENTRATA)
+  // =========================================================================
+  async function handleInvitePdfUpload(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    const statusEl = document.getElementById('pdfLoadStatus');
+    if (!file) return;
+
+    try {
+      statusEl.textContent = 'Lettura PDF in corso...';
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const testDoc = await PDFLib.PDFDocument.load(bytes.slice());
+      invitePdfBytes = bytes;
+      invitePdfInfo = { name: file.name, pageCount: testDoc.getPageCount() };
+
+      statusEl.innerHTML = `✅ Caricato: <strong>${esc(file.name)}</strong> (${invitePdfInfo.pageCount} pagine · il QR andrà al centro di pagina ${invitePdfInfo.pageCount})`;
+      ['btnGenZip', 'btnGenMerged', 'btnGenSingle'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = false;
+      });
+    } catch (err) {
+      invitePdfBytes = null;
+      statusEl.innerHTML = `<span style="color:var(--crimson);">Errore lettura PDF: ${esc(err.message)}</span>`;
+    }
+  }
+
+  function getPdfStampOptions() {
+    return {
+      showName: document.getElementById('pdfOptShowName')?.checked !== false,
+      showFrame: document.getElementById('pdfOptShowFrame')?.checked !== false,
+      showUrl: document.getElementById('pdfOptShowUrl')?.checked !== false,
+      size: document.getElementById('pdfOptQrSize')?.value || 'normal'
+    };
+  }
+
+  function generateQrPngUint8(url) {
+    const holder = document.createElement('div');
+    holder.style.position = 'fixed';
+    holder.style.left = '-9999px';
+    holder.style.top = '-9999px';
+    document.body.appendChild(holder);
+    try {
+      new QRCode(holder, {
+        text: url,
+        width: 512,
+        height: 512,
+        colorDark: '#2a1810',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      const canvas = holder.querySelector('canvas');
+      if (!canvas) throw new Error('Canvas QR non disponibile');
+      return dataUrlToUint8Array(canvas.toDataURL('image/png'));
+    } finally {
+      holder.remove();
+    }
+  }
+
+  function drawFitCenteredText(page, text, y, font, maxFontSize, color, maxWidth) {
+    const clean = toWinAnsi(text);
+    let size = maxFontSize;
+    let tw = font.widthOfTextAtSize(clean, size);
+    while (tw > maxWidth && size > 6.5) {
+      size -= 0.5;
+      tw = font.widthOfTextAtSize(clean, size);
+    }
+    const { width } = page.getSize();
+    page.drawText(clean, {
+      x: (width - tw) / 2,
+      y,
+      size,
+      font,
+      color
+    });
+  }
+
+  async function buildStampedInvitePdfBytes(guest, opts) {
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const pdfDoc = await PDFDocument.load(invitePdfBytes.slice());
+    const pages = pdfDoc.getPages();
+    const lastPage = pages[pages.length - 1];
+    const { width, height } = lastPage.getSize();
+
+    const fontReg = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+    const fontItalic = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
+    const fontMono = await pdfDoc.embedFont(StandardFonts.CourierBold);
+
+    const url = getGuestInviteUrl(guest);
+    const qrPng = generateQrPngUint8(url);
+    const qrImage = await pdfDoc.embedPng(qrPng);
+
+    const colInk = rgb(42 / 255, 24 / 255, 16 / 255);
+    const colSoft = rgb(92 / 255, 61 / 255, 46 / 255);
+    const colCrimson = rgb(124 / 255, 29 / 255, 29 / 255);
+    const colGold = rgb(184 / 255, 134 / 255, 11 / 255);
+    const colBorder = rgb(139 / 255, 104 / 255, 67 / 255);
+    const colParchment = rgb(248 / 255, 238 / 255, 217 / 255);
+    const colCodeBg = rgb(238 / 255, 223 / 255, 194 / 255);
+    const colWhite = rgb(1, 1, 1);
+
+    const qrSize = opts.size === 'large'
+      ? Math.min(240, Math.round(width * 0.46))
+      : Math.min(190, Math.round(width * 0.36));
+
+    // Calcolo altezza totale del blocco centrato
+    let boxH = 30; // margine superiore
+    boxH += 16;    // eyebrow
+    boxH += 22;    // titolo
+    if (opts.showName) boxH += 18 + 20 + 14;
+    else boxH += 10;
+    boxH += qrSize + 16; // qr + cornice bianca
+    boxH += 18;    // label codice
+    boxH += 33;    // riquadro codice
+    boxH += 18 + 13; // due righe istruzioni
+    if (opts.showUrl) boxH += 16;
+    boxH += 26;    // margine inferiore
+
+    const boxW = Math.min(width - 64, Math.max(qrSize + 130, width * 0.72));
+    const boxX = (width - boxW) / 2;
+    const boxY = (height - boxH) / 2;
+    const innerMaxW = boxW - 36;
+
+    if (opts.showFrame) {
+      lastPage.drawRectangle({
+        x: boxX, y: boxY, width: boxW, height: boxH,
+        color: colParchment,
+        borderColor: colInk,
+        borderWidth: 2
+      });
+      lastPage.drawRectangle({
+        x: boxX + 6, y: boxY + 6, width: boxW - 12, height: boxH - 12,
+        borderColor: colGold,
+        borderWidth: 1
+      });
+    }
+
+    let y = boxY + boxH - 30;
+
+    drawFitCenteredText(lastPage, 'SILVER DOLLAR SALOON · CACTUS GULCH 1884', y, fontBold, 9, colCrimson, innerMaxW);
+    y -= 20;
+
+    drawFitCenteredText(lastPage, 'IL TUO PASS PERSONALE', y, fontBold, 16, colInk, innerMaxW);
+    y -= 8;
+
+    if (opts.showName) {
+      y -= 14;
+      drawFitCenteredText(lastPage, 'Invito riservato a: ' + guest.nomeInvitato, y, fontReg, 11, colSoft, innerMaxW);
+      y -= 20;
+      drawFitCenteredText(lastPage, guest.personaggio, y, fontBold, 15, colCrimson, innerMaxW);
+      y -= 14;
+    } else {
+      y -= 10;
+    }
+
+    // Riquadro QR
+    const qrPad = 8;
+    const qrBoxSize = qrSize + qrPad * 2;
+    const qrBoxY = y - qrBoxSize;
+    const qrBoxX = (width - qrBoxSize) / 2;
+
+    lastPage.drawRectangle({
+      x: qrBoxX, y: qrBoxY, width: qrBoxSize, height: qrBoxSize,
+      color: colWhite,
+      borderColor: colInk,
+      borderWidth: 1.2
+    });
+    lastPage.drawImage(qrImage, {
+      x: qrBoxX + qrPad,
+      y: qrBoxY + qrPad,
+      width: qrSize,
+      height: qrSize
+    });
+
+    y = qrBoxY - 18;
+    drawFitCenteredText(lastPage, 'CODICE INVITO PERSONALE', y, fontBold, 8.5, colSoft, innerMaxW);
+
+    const codeClean = toWinAnsi(guest.codice);
+    const codeFontSize = 16;
+    const codeTw = fontMono.widthOfTextAtSize(codeClean, codeFontSize);
+    const pillW = Math.max(155, codeTw + 36);
+    const pillH = 26;
+    const pillX = (width - pillW) / 2;
+    const pillY = y - 7 - pillH;
+
+    lastPage.drawRectangle({
+      x: pillX, y: pillY, width: pillW, height: pillH,
+      color: colCodeBg,
+      borderColor: colBorder,
+      borderWidth: 1
+    });
+    lastPage.drawText(codeClean, {
+      x: (width - codeTw) / 2,
+      y: pillY + 8,
+      size: codeFontSize,
+      font: fontMono,
+      color: colInk
+    });
+
+    y = pillY - 18;
+    drawFitCenteredText(lastPage, 'Inquadra il QR per confermare la presenza, scegliere', y, fontItalic, 10, colInk, innerMaxW);
+    y -= 13;
+    drawFitCenteredText(lastPage, 'i giorni disponibili e accedere al tuo libretto segreto.', y, fontItalic, 10, colInk, innerMaxW);
+
+    if (opts.showUrl) {
+      y -= 16;
+      drawFitCenteredText(lastPage, url, y, fontMono, 8, colSoft, innerMaxW);
+    }
+
+    return await pdfDoc.save();
+  }
+
+  function setPdfButtonsBusy(busy) {
+    ['btnGenZip', 'btnGenMerged', 'btnGenSingle'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = busy || !invitePdfBytes;
+    });
+  }
+
+  async function downloadSingleStampedPdf() {
+    if (!invitePdfBytes || !adminData?.guests?.length) return;
+    const idx = parseInt(document.getElementById('singlePdfGuestSel').value, 10) || 0;
+    const g = adminData.guests[idx];
+    const prog = document.getElementById('pdfGenProgress');
+    setPdfButtonsBusy(true);
+    try {
+      prog.textContent = `Generazione PDF per ${g.nomeInvitato}...`;
+      const bytes = await buildStampedInvitePdfBytes(g, getPdfStampOptions());
+      const fname = `Invito_${sanitizeFilename(g.nomeInvitato)}_${sanitizeFilename(g.personaggio)}.pdf`;
+      triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), fname);
+      prog.textContent = `✅ Scaricato: ${fname}`;
+    } catch (err) {
+      prog.innerHTML = `<span style="color:var(--crimson);">Errore: ${esc(err.message)}</span>`;
+    } finally {
+      setPdfButtonsBusy(false);
+    }
+  }
+
+  async function downloadAllStampedZip() {
+    if (!invitePdfBytes || !adminData?.guests?.length) return;
+    const guests = adminData.guests;
+    const opts = getPdfStampOptions();
+    const prog = document.getElementById('pdfGenProgress');
+    setPdfButtonsBusy(true);
+    try {
+      const zip = new JSZip();
+      for (let i = 0; i < guests.length; i++) {
+        const g = guests[i];
+        prog.textContent = `Creazione inviti in corso: ${i + 1} / ${guests.length} (${g.nomeInvitato})...`;
+        const bytes = await buildStampedInvitePdfBytes(g, opts);
+        const fname = `${String(i + 1).padStart(2, '0')}_Invito_${sanitizeFilename(g.nomeInvitato)}_${sanitizeFilename(g.personaggio)}.pdf`;
+        zip.file(fname, bytes);
+      }
+      prog.textContent = 'Compressione archivio ZIP...';
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      triggerBlobDownload(zipBlob, 'Inviti_WayOutWest_QR.zip');
+      prog.textContent = `✅ Archivio ZIP scaricato con tutti i ${guests.length} inviti!`;
+    } catch (err) {
+      prog.innerHTML = `<span style="color:var(--crimson);">Errore: ${esc(err.message)}</span>`;
+    } finally {
+      setPdfButtonsBusy(false);
+    }
+  }
+
+  async function downloadMergedStampedPdf() {
+    if (!invitePdfBytes || !adminData?.guests?.length) return;
+    const guests = adminData.guests;
+    const opts = getPdfStampOptions();
+    const prog = document.getElementById('pdfGenProgress');
+    setPdfButtonsBusy(true);
+    try {
+      const mergedPdf = await PDFLib.PDFDocument.create();
+      for (let i = 0; i < guests.length; i++) {
+        const g = guests[i];
+        prog.textContent = `Unione inviti per la stampa: ${i + 1} / ${guests.length} (${g.nomeInvitato})...`;
+        const singleBytes = await buildStampedInvitePdfBytes(g, opts);
+        const srcDoc = await PDFLib.PDFDocument.load(singleBytes);
+        const copiedPages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+        copiedPages.forEach(p => mergedPdf.addPage(p));
+      }
+      const mergedBytes = await mergedPdf.save();
+      triggerBlobDownload(new Blob([mergedBytes], { type: 'application/pdf' }), 'Tutti_Inviti_WayOutWest_Stampa.pdf');
+      prog.textContent = `✅ PDF unico scaricato (${guests.length} inviti pronti per la stampa)!`;
+    } catch (err) {
+      prog.innerHTML = `<span style="color:var(--crimson);">Errore: ${esc(err.message)}</span>`;
+    } finally {
+      setPdfButtonsBusy(false);
+    }
+  }
+
+  // =========================================================================
+  // AZIONI DASHBOARD (DATE, LOCK, WHATSAPP)
+  // =========================================================================
   function pickConfirmedDate(iso) {
     const label = formatItalianDate(iso);
     const inp = document.getElementById('setDataInput');
@@ -1463,7 +1820,7 @@
     });
     currentQrMeta = {
       url,
-      filename: `QR_${g.nomeInvitato.replace(/[^a-z0-9]/gi, '_')}_${g.personaggio.replace(/[^a-z0-9]/gi, '_')}.png`
+      filename: `QR_${sanitizeFilename(g.nomeInvitato)}_${sanitizeFilename(g.personaggio)}.png`
     };
     document.getElementById('qrModal').classList.add('open');
   }
@@ -1575,7 +1932,6 @@
         .inv-scan { font-size: 10px; color: #5c3d2e; margin-top: 5px; line-height: 1.25; }
         .inv-code { font-size: 11px; margin-top: 4px; }
 
-        /* Modalità compatta (solo nome + ruolo + QR) */
         .grid.compact .inv-title { font-size: 17px; }
         .grid.compact .inv-meta, .grid.compact .inv-costume, .grid.compact .inv-role { display: none; }
         .grid.compact .inv-body { flex-direction: column; text-align: center; gap: 8px; }
