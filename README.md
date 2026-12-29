@@ -1,4 +1,4 @@
-# Way Out West
+Way Out West
 Benvenuti nel Silver Dollar Saloon! Questa è una cena con delitto per 14 persone.
 Questa sera hanno inizio i festeggiamenti per il ventesimo anniversario della fondazione di Cactus Gulch.
 La nostra cittadina è cresciuta dagli esordi di pochi coraggiosi cercatori pionieri arrivati nel 1864 fino alla
