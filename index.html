@@ -22,6 +22,7 @@
       --gold: #b8860b;
       --gold-bright: #d9a441;
       --green: #265933;
+      --whatsapp: #1e7e34;
       --border: #8b6843;
     }
 
@@ -41,8 +42,7 @@
     .poster {
       max-width: 820px;
       margin: 0 auto;
-      background:
-        radial-gradient(ellipse at center, #f8eed9 0%, var(--parchment) 65%, #e2cba0 100%);
+      background: radial-gradient(ellipse at center, #f8eed9 0%, var(--parchment) 65%, #e2cba0 100%);
       border: 4px solid var(--wood-light);
       outline: 2px solid var(--gold);
       outline-offset: -10px;
@@ -51,7 +51,7 @@
       position: relative;
     }
 
-    .poster.wide { max-width: 1080px; }
+    .poster.wide { max-width: 1120px; }
 
     .header {
       text-align: center;
@@ -85,14 +85,10 @@
       margin: 0;
     }
 
-    h2, h3 {
-      font-family: 'Cinzel', serif;
-      color: var(--ink);
-      margin-top: 0;
-    }
+    h2, h3 { font-family: 'Cinzel', serif; color: var(--ink); margin-top: 0; }
 
     h2 {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
       margin-bottom: 14px;
@@ -111,22 +107,9 @@
       box-shadow: inset 0 0 18px rgba(139, 104, 67, 0.12);
     }
 
-    .card.highlight {
-      border: 2px solid var(--crimson);
-      background: rgba(255, 248, 234, 0.85);
-    }
-
-    .card.vault-locked {
-      border: 2px dashed var(--border);
-      background: rgba(234, 214, 176, 0.55);
-      text-align: center;
-    }
-
-    .card.vault-open {
-      border: 2px solid var(--gold);
-      background: linear-gradient(180deg, rgba(255,248,225,0.95), rgba(242,223,182,0.85));
-      text-align: center;
-    }
+    .card.highlight { border: 2px solid var(--crimson); background: rgba(255, 248, 234, 0.85); }
+    .card.vault-locked { border: 2px dashed var(--border); background: rgba(234, 214, 176, 0.55); text-align: center; }
+    .card.vault-open { border: 2px solid var(--gold); background: linear-gradient(180deg, rgba(255,248,225,0.95), rgba(242,223,182,0.85)); text-align: center; }
 
     .badge {
       display: inline-block;
@@ -156,13 +139,14 @@
     .event-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
+      gap: 12px;
       background: var(--wood-mid);
       color: var(--parchment);
-      padding: 12px 16px;
+      padding: 14px 16px;
       margin-bottom: 18px;
       border: 1px solid var(--gold);
       font-size: 0.92rem;
+      align-items: center;
     }
 
     .event-bar strong {
@@ -179,12 +163,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       font-family: 'Cinzel', serif;
       font-weight: 700;
-      font-size: 0.88rem;
-      letter-spacing: 0.6px;
-      padding: 10px 18px;
+      font-size: 0.86rem;
+      letter-spacing: 0.5px;
+      padding: 10px 16px;
       border: 2px solid var(--ink);
       background: var(--crimson);
       color: #fff8eb;
@@ -196,44 +180,45 @@
     .btn:hover { background: var(--crimson-hover); }
     .btn:active { transform: translateY(1px); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn.secondary {
-      background: var(--parchment-alt);
-      color: var(--ink);
-      border-color: var(--border);
-    }
+    .btn.secondary { background: var(--parchment-alt); color: var(--ink); border-color: var(--border); }
     .btn.secondary:hover { background: #dfc596; }
-
-    .btn.gold {
-      background: var(--gold);
-      color: #fffdf7;
-      border-color: var(--ink);
-    }
+    .btn.gold { background: var(--gold); color: #fffdf7; border-color: var(--ink); }
     .btn.gold:hover { background: #9a6f07; }
+    .btn.green { background: var(--green); color: #fff; border-color: #16381e; }
+    .btn.wa { background: var(--whatsapp); color: #fff; border-color: #125221; }
+    .btn.wa:hover { background: #166127; }
+    .btn.sm { padding: 6px 10px; font-size: 0.75rem; }
 
-    .btn.green {
-      background: var(--green);
-      color: #fff;
-      border-color: #16381e;
-    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
 
-    .btn.sm { padding: 6px 11px; font-size: 0.76rem; }
-
-    .btn-row {
+    /* Tabs */
+    .admin-tabs {
       display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 18px;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
+    }
+    .tab-btn {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border: 2px solid var(--border);
+      border-bottom: none;
+      background: rgba(234, 214, 176, 0.55);
+      color: var(--ink-soft);
+      cursor: pointer;
+      margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      background: var(--crimson);
+      color: #fff8eb;
+      border-color: var(--ink);
     }
 
     /* RSVP choice buttons */
-    .rsvp-choices {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 10px 0 18px;
-    }
-
+    .rsvp-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 18px; }
     .rsvp-opt {
       padding: 12px 8px;
       text-align: center;
@@ -245,15 +230,12 @@
       font-size: 0.9rem;
       transition: all 0.15s;
     }
-
     .rsvp-opt.active-SI { background: var(--green); color: #fff; border-color: #15361d; }
     .rsvp-opt.active-FORSE { background: var(--gold); color: #fff; border-color: #6b4d00; }
     .rsvp-opt.active-NO { background: var(--crimson); color: #fff; border-color: #4a0e0e; }
 
     /* Multi-select Calendar */
-    .cal-month {
-      margin-bottom: 16px;
-    }
+    .cal-month { margin-bottom: 16px; }
     .cal-month-title {
       font-family: 'Cinzel', serif;
       font-weight: 700;
@@ -262,19 +244,8 @@
       color: var(--crimson);
       margin: 8px 0 6px;
     }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-    }
-    .cal-head {
-      text-align: center;
-      font-family: 'Cinzel', serif;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--ink-soft);
-      padding-bottom: 3px;
-    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-head { text-align: center; font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 700; color: var(--ink-soft); padding-bottom: 3px; }
     .cal-day {
       border: 1px solid var(--border);
       background: rgba(255, 252, 245, 0.85);
@@ -285,32 +256,21 @@
       font-weight: 600;
       color: var(--ink);
       user-select: none;
-      transition: all 0.12s;
     }
     .cal-day:hover { background: #e8cfa1; }
     .cal-day.weekend { background: rgba(217, 164, 65, 0.16); }
-    .cal-day.selected {
-      background: var(--crimson);
-      color: #fff8eb;
-      border-color: var(--ink);
-      box-shadow: inset 0 0 0 1px var(--gold-bright);
-    }
-    .cal-day.empty {
-      border: none;
-      background: transparent;
-      cursor: default;
-    }
+    .cal-day.selected { background: var(--crimson); color: #fff8eb; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--gold-bright); }
+    .cal-day.empty { border: none; background: transparent; cursor: default; }
 
-    input[type="text"], input[type="password"], textarea, select {
+    input[type="text"], input[type="password"], input[type="datetime-local"], textarea, select {
       width: 100%;
       padding: 10px 12px;
       font-family: 'Lora', serif;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       border: 1px solid var(--border);
       background: #fffaf0;
       color: var(--ink);
     }
-
     textarea { min-height: 76px; resize: vertical; }
 
     details {
@@ -319,12 +279,7 @@
       padding: 10px 14px;
       margin-top: 10px;
     }
-    summary {
-      font-family: 'Cinzel', serif;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--ink);
-    }
+    summary { font-family: 'Cinzel', serif; font-weight: 700; cursor: pointer; color: var(--ink); }
 
     .notice {
       padding: 10px 14px;
@@ -336,81 +291,58 @@
     .notice.ok { border-color: var(--green); background: rgba(38, 89, 51, 0.15); color: #194022; }
     .notice.err { border-color: var(--crimson); background: rgba(124, 29, 29, 0.14); color: var(--crimson); }
 
-    /* Dashboard specific */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .kpi {
-      text-align: center;
-      background: rgba(255, 250, 240, 0.8);
-      border: 1px solid var(--border);
-      padding: 12px 8px;
-    }
-    .kpi .num {
-      font-family: 'Rye', serif;
-      font-size: 1.8rem;
-      color: var(--ink);
-      line-height: 1.1;
-    }
-    .kpi .lbl {
-      font-family: 'Cinzel', serif;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-      margin-top: 4px;
-    }
+    /* Dashboard */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .kpi { text-align: center; background: rgba(255, 250, 240, 0.8); border: 1px solid var(--border); padding: 12px 8px; }
+    .kpi .num { font-family: 'Rye', serif; font-size: 1.75rem; color: var(--ink); line-height: 1.1; }
+    .kpi .lbl { font-family: 'Cinzel', serif; font-size: 0.72rem; text-transform: uppercase; color: var(--ink-soft); margin-top: 4px; }
 
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid rgba(139, 104, 67, 0.45);
-      vertical-align: top;
-    }
-    th {
-      font-family: 'Cinzel', serif;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      background: var(--parchment-alt);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid rgba(139, 104, 67, 0.45); vertical-align: top; }
+    th { font-family: 'Cinzel', serif; font-size: 0.74rem; text-transform: uppercase; background: var(--parchment-alt); }
 
-    .date-rank-item {
-      border: 1px solid var(--border);
-      background: rgba(255, 251, 242, 0.82);
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .date-rank-item.perfect {
-      border: 2px solid var(--green);
-      background: rgba(220, 240, 224, 0.65);
-    }
-    .date-rank-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .bar-bg {
-      height: 8px;
-      background: rgba(139,104,67,0.22);
-      margin: 8px 0;
-    }
-    .bar-fill {
-      height: 100%;
-      background: var(--crimson);
-    }
+    .date-rank-item { border: 1px solid var(--border); background: rgba(255, 251, 242, 0.82); padding: 12px 14px; margin-bottom: 10px; }
+    .date-rank-item.perfect { border: 2px solid var(--green); background: rgba(220, 240, 224, 0.65); }
+    .date-rank-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .bar-bg { height: 8px; background: rgba(139,104,67,0.22); margin: 8px 0; }
+    .bar-fill { height: 100%; background: var(--crimson); }
     .date-rank-item.perfect .bar-fill { background: var(--green); }
-
     .small-muted { font-size: 0.82rem; color: var(--ink-soft); }
+
+    /* Regia Serata: Timers & Checklist */
+    .timer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .timer-card {
+      border: 2px solid var(--border);
+      background: #fffaf0;
+      padding: 12px;
+      text-align: center;
+    }
+    .timer-card.done {
+      border-color: var(--crimson);
+      background: #f8dada;
+      animation: pulseAlert 1s infinite alternate;
+    }
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 0 rgba(124,29,29,0.2); }
+      to { box-shadow: 0 0 18px rgba(124,29,29,0.65); }
+    }
+    .timer-clock {
+      font-family: 'Rye', serif;
+      font-size: 1.9rem;
+      color: var(--crimson);
+      margin: 6px 0;
+    }
+    .check-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 8px;
+      border-bottom: 1px dashed rgba(139,104,67,0.45);
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--crimson); }
+    .check-item.checked .check-text { text-decoration: line-through; opacity: 0.6; }
 
     /* Modal QR */
     .modal-backdrop {
@@ -435,13 +367,7 @@
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
-    #qrCanvasBox {
-      display: inline-block;
-      padding: 12px;
-      background: #fff;
-      border: 2px solid var(--ink);
-      margin: 12px 0;
-    }
+    #qrCanvasBox { display: inline-block; padding: 12px; background: #fff; border: 2px solid var(--ink); margin: 12px 0; }
 
     footer {
       text-align: center;
@@ -452,13 +378,7 @@
       color: var(--ink-soft);
     }
     footer a { color: var(--ink-soft); }
-
-    .spinner {
-      text-align: center;
-      padding: 40px 10px;
-      font-family: 'Cinzel', serif;
-      color: var(--ink-soft);
-    }
+    .spinner { text-align: center; padding: 40px 10px; font-family: 'Cinzel', serif; color: var(--ink-soft); }
 
     @media (max-width: 600px) {
       .poster { padding: 20px 14px 26px; }
@@ -514,15 +434,36 @@
   let stateEvent = null;
   let selectedDates = new Set();
   let selectedRsvp = 'SI';
+
   let adminPassword = sessionStorage.getItem('saloon_admin_pw') || '';
   let adminData = null;
+  let adminTab = 'overview'; // 'overview' | 'regia'
+  let waTemplate = 'invito'; // 'invito' | 'sollecito' | 'sblocco'
   let currentQrMeta = { url: '', filename: 'qr.png' };
+
+  // Stato Regia Serata (timer multipli + checklist salvata in localStorage)
+  let regiaTimers = [];
+  let regiaTimerTick = null;
+  const REGIA_STEPS = [
+    { id: 's1', time: '19:00 – 19:30', title: 'Arrivo ospiti, buste e foto', desc: 'Consegna la busta (targhetta, carte oggetto, denaro, eventuale libretto) e fai accomodare per fazione (Abitanti, Forestieri, Nativi). Concedi almeno 20 minuti di lettura e scatta le foto costume prima di iniziare!' },
+    { id: 's2', time: '19:30', title: 'Inizio del gioco — Annuncio: Il corpo di Zico', desc: 'Sali metaforicamente sul bancone e leggi ad alta voce "Annuncio: Il corpo di Zico". Nessuno può lasciare Cactus Gulch.' },
+    { id: 's3', time: '19:30 – 20:15', title: 'Discussioni, borseggi e Scena del crimine', desc: 'Fase iniziale di chiacchiere e intrighi. Mostra il documento "La scena del crimine" a chiunque chieda di esaminare il corpo di Zico nelle stalle.' },
+    { id: 's4', time: '20:15', title: 'Arriva la diligenza (breve pausa bar)', desc: 'Consegna la Lettera dello sceriffo Giustini a Daniele Beltempo (o Abele Baldi) e la carta oggetto Gonna a Lucia Caldoni (da parte di Caterina).' },
+    { id: 's5', time: '20:20', title: 'Telegrafo riparato', desc: 'Annuncia che il telegrafo funziona e comunica l\'orario della sentenza. Chi invia un telegramma riceverà la risposta dopo 10 minuti (avvia il timer!).' },
+    { id: 's6', time: '20:20 – 21:00', title: 'La tensione sale (nessuna morte!)', desc: 'Uso abilità, ricatti e tentativi di screditare il giudice Paoloni. Se Paoloni viene screditato, avvisa subito Daniele Beltempo/Abele Baldi che dovrà emettere la sentenza.' },
+    { id: 's7', time: '21:00', title: 'Viene emessa la sentenza — Via libera alle morti!', desc: 'Il giudice (o lo sceriffo/vice) assegna Fat Bull Range. Subito dopo annuncia: restano 50 minuti di gioco e DA QUESTO MOMENTO i personaggi possono morire!' },
+    { id: 's8', time: '21:50', title: 'Avviso ultimi 10 minuti', desc: 'Avvisa tutto il saloon che mancano 10 minuti allo scadere del tempo per chiudere accordi e vendette.' },
+    { id: 's9', time: '22:00 – 22:30', title: 'Fine del gioco, Soluzione e Premi', desc: 'Leggi "Annuncio: Fine del gioco", chiedi a tutti di indicare insieme il colpevole, fai leggere "La soluzione" a Daniele Beltempo, poni le domande finali e assegna i premi simbolici.' }
+  ];
 
   // Utility
   function esc(str) {
     return String(str || '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function toLocalISO(d) {
@@ -545,13 +486,32 @@
   }
 
   async function apiPost(payload) {
-    // text/plain evita il CORS preflight OPTIONS non supportato da Google Apps Script
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
     return await res.json();
+  }
+
+  function playBeep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      [0, 0.25, 0.5].forEach(offset => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.25, ctx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.22);
+      });
+    } catch (_) {}
   }
 
   // Avvio
@@ -566,23 +526,15 @@
       return;
     }
     const code = (params.get('codice') || params.get('code') || '').trim();
-    if (code) {
-      loadGuest(code);
-    } else {
-      renderCodePrompt();
-    }
+    if (code) loadGuest(code);
+    else renderCodePrompt();
   })();
 
   function renderSetupWarning() {
     app.innerHTML = `
       <div class="card highlight">
         <h2>Quasi pronto, Barista!</h2>
-        <p>Il sito su GitHub Pages funziona correttamente, ma manca ancora il collegamento al tuo Foglio Google.</p>
-        <ol>
-          <li>Completa il deployment di <strong>Google Apps Script</strong> come App Web (accesso: <em>Chiunque</em>).</li>
-          <li>Copia l'URL che inizia con <code>https://script.google.com/macros/s/.../exec</code>.</li>
-          <li>Apri <code>index.html</code> su GitHub e incollalo al posto di <code>INCOLLA_QUI_URL_APPS_SCRIPT</code>.</li>
-        </ol>
+        <p>Ricordati di incollare l'URL <code>/exec</code> del tuo Google Apps Script alla riga <code>const API_URL = '...';</code> in <code>index.html</code>.</p>
       </div>
     `;
   }
@@ -606,9 +558,71 @@
   function submitManualCode(e) {
     e.preventDefault();
     const val = document.getElementById('manualCodeInput').value.trim();
-    if (val) {
-      window.location.search = '?codice=' + encodeURIComponent(val);
-    }
+    if (val) window.location.search = '?codice=' + encodeURIComponent(val);
+  }
+
+  // =========================================================================
+  // CALENDARIO .ICS & GOOGLE CALENDAR PER INVITATI
+  // =========================================================================
+  function parseCalStartEnd(isoLocal) {
+    // Formato atteso: YYYY-MM-DDTHH:mm
+    const m = String(isoLocal || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return null;
+    const start = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0);
+    const end = new Date(start.getTime() + 3.5 * 60 * 60 * 1000); // 3h 30m
+    const fmt = d =>
+      d.getFullYear() +
+      String(d.getMonth() + 1).padStart(2, '0') +
+      String(d.getDate()).padStart(2, '0') + 'T' +
+      String(d.getHours()).padStart(2, '0') +
+      String(d.getMinutes()).padStart(2, '0') + '00';
+    return { startStr: fmt(start), endStr: fmt(end) };
+  }
+
+  function getGoogleCalendarUrl() {
+    const dt = parseCalStartEnd(stateEvent && stateEvent.dataCalendarioIso);
+    if (!dt || !stateGuest) return null;
+    const title = `Way Out West · Silver Dollar Saloon (${stateGuest.personaggio})`;
+    const details = `Cena con delitto Way Out West (1884).\nIl tuo personaggio: ${stateGuest.personaggio}.\nPortale personale: ${SITE_URL}?codice=${stateGuest.codice}`;
+    const loc = stateEvent.luogo || 'Silver Dollar Saloon';
+    const q = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: title,
+      dates: `${dt.startStr}/${dt.endStr}`,
+      location: loc,
+      details
+    });
+    return `https://calendar.google.com/calendar/render?${q.toString()}`;
+  }
+
+  function downloadIcsFile() {
+    const dt = parseCalStartEnd(stateEvent && stateEvent.dataCalendarioIso);
+    if (!dt || !stateGuest) return;
+    const clean = s => String(s || '').replace(/[\r\n]+/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const summary = clean(`Way Out West - Silver Dollar Saloon (${stateGuest.personaggio})`);
+    const loc = clean(stateEvent.luogo || 'Silver Dollar Saloon');
+    const desc = clean(`Cena con delitto Way Out West (1884). Personaggio: ${stateGuest.personaggio}. Link personale: ${SITE_URL}?codice=${stateGuest.codice}`);
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Silver Dollar Saloon//Way Out West//IT',
+      'BEGIN:VEVENT',
+      `UID:wow-${stateGuest.codice}@silverdollarsaloon`,
+      `DTSTART:${dt.startStr}`,
+      `DTEND:${dt.endStr}`,
+      `SUMMARY:${summary}`,
+      `LOCATION:${loc}`,
+      `DESCRIPTION:${desc}`,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Way_Out_West_Saloon.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   // =========================================================================
@@ -632,11 +646,14 @@
     }
   }
 
+  function getStatusClass(val) {
+    return val === 'SI' ? 'si' : val === 'NO' ? 'no' : val === 'FORSE' ? 'forse' : 'wait';
+  }
+
   function renderGuestPage() {
     const g = stateGuest;
     const ev = stateEvent;
-
-    const statusBadge = g.risposta === 'SI' ? 'si' : g.risposta === 'NO' ? 'no' : g.risposta === 'FORSE' ? 'forse' : 'wait';
+    const gcalUrl = getGoogleCalendarUrl();
 
     const vaultHtml = g.pdfSbloccato && g.linkPdfCompleto
       ? `
@@ -673,12 +690,18 @@
           <strong>Luogo</strong>
           ${esc(ev.luogo || 'Silver Dollar Saloon')}
         </div>
+        ${gcalUrl ? `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;">
+            <a class="btn gold sm" href="${esc(gcalUrl)}" target="_blank" rel="noopener">📅 Google Calendar</a>
+            <button type="button" class="btn secondary sm" onclick="downloadIcsFile()">⬇ File .ics (Apple/Outlook)</button>
+          </div>
+        ` : ''}
       </div>
 
       <div class="card highlight">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <span>Benvenuto/a, <strong>${esc(g.nomeInvitato)}</strong></span>
-          <span class="badge ${statusBadge}">Stato: ${esc(g.risposta)}</span>
+          <span id="guestStatusBadge" class="badge ${getStatusClass(g.risposta)}">Stato: ${esc(g.risposta)}</span>
         </div>
         <div class="small-muted" style="margin-top:10px;">Questa sera interpreterai il ruolo di:</div>
         <div class="char-name">${esc(g.personaggio)}</div>
@@ -717,6 +740,7 @@
           <summary>Regole essenziali della serata</summary>
           <ul style="margin-bottom:0;padding-left:18px;">
             <li><strong>Durata:</strong> circa 3 ore di gioco, più 20 minuti iniziali per leggere il libretto e ricevere la busta con oggetti e denaro di gioco.</li>
+            <li><strong>Personaggi presenti:</strong> nell'elenco completo compaiono 24 abitanti di Cactus Gulch, ma stasera non tutti saranno presenti in sala; ignora eventuali riferimenti ai personaggi assenti.</li>
             <li><strong>La parola del Barista è legge:</strong> per azioni insolite, combattimenti o dubbi rivolgiti sempre al Barista.</li>
             <li><strong>Carte oggetto e denaro:</strong> gli unici oggetti validi in gioco sono quelli sulle carte nella tua busta; il denaro si usa per tangenti, ricatti e accordi.</li>
             <li><strong>Raggiungere gli obiettivi:</strong> parla con tutti, stringi alleanze, usa le tue abilità e ricorda che nessuno può morire prima che sia stata emessa la sentenza.</li>
@@ -773,9 +797,7 @@
       el.className = 'rsvp-opt' + (selectedRsvp === v ? ' active-' + v : '');
     });
     const calSec = document.getElementById('calendarSection');
-    if (calSec) {
-      calSec.style.display = selectedRsvp === 'NO' ? 'none' : 'block';
-    }
+    if (calSec) calSec.style.display = selectedRsvp === 'NO' ? 'none' : 'block';
     const lbl = document.getElementById('selectedCountLabel');
     if (lbl) lbl.textContent = `Date selezionate: ${selectedDates.size}`;
   }
@@ -797,8 +819,6 @@
     const container = document.getElementById('calendarContainer');
     if (!container) return;
     const dates = getWindowDates();
-
-    // Raggruppa per anno-mese
     const months = new Map();
     dates.forEach(d => {
       const key = `${d.getFullYear()}-${d.getMonth()}`;
@@ -814,10 +834,8 @@
       html += `<div class="cal-month"><div class="cal-month-title">${esc(monthLabel)}</div><div class="cal-grid">`;
       weekHeads.forEach(w => { html += `<div class="cal-head">${w}</div>`; });
 
-      const firstOffset = (dayList[0].getDay() + 6) % 7; // Lunedì = 0
-      for (let e = 0; e < firstOffset; e++) {
-        html += `<div class="cal-day empty"></div>`;
-      }
+      const firstOffset = (dayList[0].getDay() + 6) % 7;
+      for (let e = 0; e < firstOffset; e++) html += `<div class="cal-day empty"></div>`;
 
       dayList.forEach(d => {
         const iso = toLocalISO(d);
@@ -878,6 +896,13 @@
         stateGuest.risposta = selectedRsvp;
         stateGuest.dateDisponibili = selectedRsvp === 'NO' ? [] : Array.from(selectedDates).sort();
         stateGuest.allergieNote = note;
+
+        // Aggiorna subito il badge stato in alto
+        const badge = document.getElementById('guestStatusBadge');
+        if (badge) {
+          badge.className = 'badge ' + getStatusClass(selectedRsvp);
+          badge.textContent = 'Stato: ' + selectedRsvp;
+        }
         fb.innerHTML = `<div class="notice ok">✅ Risposta registrata (${esc(res.updatedAt)})! Grazie, il Barista ha preso nota.</div>`;
       } else {
         fb.innerHTML = `<div class="notice err">Errore: ${esc(res.error)}</div>`;
@@ -943,10 +968,44 @@
     }
   }
 
+  function switchAdminTab(tab) {
+    adminTab = tab;
+    renderAdminDashboard();
+  }
+
   function renderAdminDashboard() {
     const guests = adminData.guests || [];
     const set = adminData.settings || {};
+
+    app.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 style="margin:0;border:none;">🎩 Dashboard del Barista</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary sm" onclick="loadAdminDashboard()">↻ Aggiorna dati</button>
+          <button class="btn gold sm" onclick="printAllInvites()">🖨️ Inviti Western & QR</button>
+          <button class="btn secondary sm" onclick="adminLogout()">Esci</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn ${adminTab === 'overview' ? 'active' : ''}" onclick="switchAdminTab('overview')">📋 Invitati, Date & Cassaforte</button>
+        <button class="tab-btn ${adminTab === 'regia' ? 'active' : ''}" onclick="switchAdminTab('regia')">⏱️ Regia Serata & Timer</button>
+      </div>
+
+      <div id="adminTabContent"></div>
+    `;
+
+    const tabContent = document.getElementById('adminTabContent');
+    if (adminTab === 'regia') {
+      renderRegiaTab(tabContent);
+    } else {
+      renderOverviewTab(tabContent, guests, set);
+    }
+  }
+
+  function renderOverviewTab(container, guests, set) {
     const baseUrl = (set.URL_SITO_GITHUB || SITE_URL).replace(/\/?$/, '/');
+    const todayIso = toLocalISO(new Date());
 
     const countSi = guests.filter(g => g.risposta === 'SI').length;
     const countForse = guests.filter(g => g.risposta === 'FORSE').length;
@@ -954,14 +1013,15 @@
     const countWait = guests.length - countSi - countForse - countNo;
     const isGlobalOpen = (set.SBLOCCO_GLOBALE_PDF || 'NO').toUpperCase() === 'SI';
 
-    // Calcolo classifica date
+    // Classifica date (filtra automaticamente le date passate)
     const dateMap = new Map();
-    const activeGuests = guests.filter(g => g.risposta !== 'NO');
     const confirmedGuests = guests.filter(g => g.risposta === 'SI');
+    let hiddenPastCount = 0;
 
     guests.forEach(g => {
       if (g.risposta === 'NO') return;
       (g.dateDisponibili || []).forEach(iso => {
+        if (iso < todayIso) { hiddenPastCount++; return; }
         if (!dateMap.has(iso)) dateMap.set(iso, { iso, si: [], forse: [] });
         if (g.risposta === 'SI') dateMap.get(iso).si.push(g);
         else if (g.risposta === 'FORSE') dateMap.get(iso).forse.push(g);
@@ -975,7 +1035,7 @@
     });
 
     const topDatesHtml = rankedDates.length === 0
-      ? `<p class="small-muted">Nessuna data selezionata ancora dagli invitati.</p>`
+      ? `<p class="small-muted">Nessuna data futura selezionata ancora dagli invitati.</p>`
       : rankedDates.slice(0, 12).map(item => {
           const allConfirmedOk = confirmedGuests.length > 0 && item.si.length === confirmedGuests.length;
           const allInvitedOk = guests.length > 0 && item.si.length === guests.length;
@@ -996,7 +1056,7 @@
                 <div style="display:flex;align-items:center;gap:8px;">
                   <strong>${item.si.length} Sì</strong>
                   ${item.forse.length ? `<span class="small-muted">(+${item.forse.length} Forse)</span>` : ''}
-                  <button class="btn secondary sm" onclick="pickConfirmedDate('${esc(labelData)}')">Usa questa data</button>
+                  <button class="btn secondary sm" onclick="pickConfirmedDate('${esc(item.iso)}')">Usa questa data</button>
                 </div>
               </div>
               <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
@@ -1010,8 +1070,8 @@
           `;
         }).join('');
 
-    const rowsHtml = guests.map(g => {
-      const bCls = g.risposta === 'SI' ? 'si' : g.risposta === 'NO' ? 'no' : g.risposta === 'FORSE' ? 'forse' : 'wait';
+    const rowsHtml = guests.map((g, idx) => {
+      const bCls = getStatusClass(g.risposta);
       const inviteUrl = `${baseUrl}?codice=${encodeURIComponent(g.codice)}`;
       const isEffOpen = g.sbloccoSingolo === 'SI' || (g.sbloccoSingolo === 'AUTO' && isGlobalOpen);
 
@@ -1031,7 +1091,7 @@
             ${g.allergieNote ? `<div class="small-muted" style="margin-top:4px;color:var(--crimson);">🍽️ ${esc(g.allergieNote)}</div>` : ''}
           </td>
           <td>
-            <select onchange="updateGuestLock('${esc(g.codice)}', this.value)" style="width:auto;padding:5px;font-size:0.8rem;">
+            <select onchange="updateGuestLockByIndex(${idx}, this.value)" style="width:auto;padding:5px;font-size:0.8rem;">
               <option value="AUTO" ${g.sbloccoSingolo === 'AUTO' ? 'selected' : ''}>AUTO (${isGlobalOpen ? 'Aperto' : 'Chiuso'})</option>
               <option value="SI" ${g.sbloccoSingolo === 'SI' ? 'selected' : ''}>🔓 Sbloccato (SI)</option>
               <option value="NO" ${g.sbloccoSingolo === 'NO' ? 'selected' : ''}>🔒 Bloccato (NO)</option>
@@ -1040,8 +1100,9 @@
           </td>
           <td>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button class="btn gold sm" onclick="openQrModal('${esc(g.nomeInvitato)}','${esc(g.personaggio)}','${esc(inviteUrl)}','${esc(g.codice)}')">QR</button>
-              <button class="btn secondary sm" onclick="copyText('${esc(inviteUrl)}', this)">Copia</button>
+              <button class="btn wa sm" onclick="openWhatsAppByIndex(${idx})" title="Invia messaggio su WhatsApp">WhatsApp</button>
+              <button class="btn gold sm" onclick="openQrModalByIndex(${idx})">QR</button>
+              <button class="btn secondary sm" onclick="copyGuestUrl(${idx}, this)">Copia</button>
               <a class="btn secondary sm" href="${esc(inviteUrl)}" target="_blank">Apri</a>
             </div>
           </td>
@@ -1049,16 +1110,7 @@
       `;
     }).join('');
 
-    app.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-        <h2 style="margin:0;border:none;">🎩 Dashboard del Barista</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn secondary sm" onclick="loadAdminDashboard()">↻ Aggiorna dati</button>
-          <button class="btn gold sm" onclick="printAllQrs()">🖨️ Foglio con tutti i QR</button>
-          <button class="btn secondary sm" onclick="adminLogout()">Esci</button>
-        </div>
-      </div>
-
+    container.innerHTML = `
       <div class="kpi-grid">
         <div class="kpi"><div class="num">${guests.length}</div><div class="lbl">Invitati</div></div>
         <div class="kpi"><div class="num" style="color:var(--green);">${countSi}</div><div class="lbl">Confermati (Sì)</div></div>
@@ -1075,17 +1127,21 @@
             ${isGlobalOpen
               ? `<span class="badge si" style="margin-left:6px;">🔓 SBLOCCATI PER TUTTI</span>`
               : `<span class="badge no" style="margin-left:6px;">🔒 BLOCCATI (SOLO ANTEPRIMA)</span>`}
-            <div class="small-muted" style="margin-top:4px;">Quando attivi lo sblocco, tutti gli invitati in modalità AUTO vedranno subito il tasto per scaricare il proprio libretto completo.</div>
+            <div class="small-muted" style="margin-top:4px;">Quando attivi lo sblocco, tutti gli invitati in modalità AUTO vedranno subito il pulsante per il PDF completo.</div>
           </div>
           <button class="btn ${isGlobalOpen ? 'secondary' : 'green'}" onclick="toggleGlobalPdf(${!isGlobalOpen})">
             ${isGlobalOpen ? '🔒 Richiudi Cassaforte' : '🔓 Sblocca PDF per tutti'}
           </button>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px,1fr));gap:12px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px,1fr));gap:12px;">
           <div>
-            <label class="small-muted"><strong>Data confermata (visibile a tutti in cima al sito)</strong></label>
+            <label class="small-muted"><strong>Data confermata (testo visibile a tutti)</strong></label>
             <input type="text" id="setDataInput" value="${esc(set.DATA_CONFERMATA || '')}" placeholder="Es. Sabato 16 Maggio, ore 20:00">
+          </div>
+          <div>
+            <label class="small-muted"><strong>Data e ora esatta (attiva "Aggiungi al Calendario")</strong></label>
+            <input type="datetime-local" id="setDataIsoInput" value="${esc(set.DATA_CALENDARIO_ISO || '')}">
           </div>
           <div>
             <label class="small-muted"><strong>Luogo della serata</strong></label>
@@ -1093,18 +1149,29 @@
           </div>
         </div>
         <div class="btn-row">
-          <button class="btn" onclick="saveEventSettings()">Salva Data e Luogo</button>
+          <button class="btn" onclick="saveEventSettings()">Salva Data, Calendario e Luogo</button>
           <span id="adminSettingsFb" class="small-muted" style="align-self:center;"></span>
         </div>
       </div>
 
       <div class="card">
-        <h2>📆 Quando ci siete tutti? (Classifica Date)</h2>
+        <h2>📆 Quando ci siete tutti? (Classifica Date Future)</h2>
         ${topDatesHtml}
+        ${hiddenPastCount > 0 ? `<div class="small-muted" style="margin-top:8px;">ℹ️ Le date già trascorse vengono nascoste automaticamente.</div>` : ''}
       </div>
 
       <div class="card">
-        <h2>👥 Lista Invitati, Sblocco Singolo & QR Code</h2>
+        <h2>
+          <span>👥 Lista Invitati, WhatsApp & QR</span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:normal;">
+            Messaggio WhatsApp:
+            <select id="waTemplateSelect" onchange="waTemplate=this.value" style="width:auto;padding:4px 8px;font-size:0.8rem;">
+              <option value="invito" ${waTemplate==='invito'?'selected':''}>🤠 Invito iniziale</option>
+              <option value="sollecito" ${waTemplate==='sollecito'?'selected':''}>⏰ Sollecito risposta</option>
+              <option value="sblocco" ${waTemplate==='sblocco'?'selected':''}>🔓 Cassaforte PDF aperta</option>
+            </select>
+          </span>
+        </h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1113,7 +1180,7 @@
                 <th>Personaggio</th>
                 <th>Risposta & Note</th>
                 <th>Vista PDF</th>
-                <th>Invito / QR</th>
+                <th>Azioni Rapide</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -1123,10 +1190,13 @@
     `;
   }
 
-  function pickConfirmedDate(label) {
+  function pickConfirmedDate(iso) {
+    const label = formatItalianDate(iso);
     const inp = document.getElementById('setDataInput');
+    const isoInp = document.getElementById('setDataIsoInput');
+    if (inp) inp.value = label.charAt(0).toUpperCase() + label.slice(1) + ', ore 20:00';
+    if (isoInp) isoInp.value = iso + 'T20:00';
     if (inp) {
-      inp.value = label.charAt(0).toUpperCase() + label.slice(1) + ', ore 20:00';
       inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
       inp.focus();
     }
@@ -1147,48 +1217,239 @@
   async function saveEventSettings() {
     const fb = document.getElementById('adminSettingsFb');
     fb.textContent = 'Salvataggio...';
+    const dataTxt = document.getElementById('setDataInput').value;
+    const dataIso = document.getElementById('setDataIsoInput').value;
+    const luogo = document.getElementById('setLuogoInput').value;
+
     const res = await apiPost({
       action: 'admin_update_settings',
       password: adminPassword,
       updates: {
-        DATA_CONFERMATA: document.getElementById('setDataInput').value,
-        LUOGO: document.getElementById('setLuogoInput').value,
+        DATA_CONFERMATA: dataTxt,
+        DATA_CALENDARIO_ISO: dataIso,
+        LUOGO: luogo,
         URL_SITO_GITHUB: SITE_URL
       }
     });
     if (res.ok) {
       fb.textContent = '✅ Salvato!';
-      adminData.settings.DATA_CONFERMATA = document.getElementById('setDataInput').value;
-      adminData.settings.LUOGO = document.getElementById('setLuogoInput').value;
+      adminData.settings.DATA_CONFERMATA = dataTxt;
+      adminData.settings.DATA_CALENDARIO_ISO = dataIso;
+      adminData.settings.LUOGO = luogo;
     } else {
       fb.textContent = 'Errore: ' + res.error;
     }
   }
 
-  async function updateGuestLock(code, mode) {
+  async function updateGuestLockByIndex(idx, mode) {
+    const g = adminData.guests[idx];
+    if (!g) return;
     const res = await apiPost({
       action: 'admin_update_guest_lock',
       password: adminPassword,
-      code, mode
+      code: g.codice,
+      mode
     });
     if (res.ok) loadAdminDashboard();
     else alert('Errore: ' + res.error);
   }
 
-  function copyText(text, btn) {
-    navigator.clipboard.writeText(text).then(() => {
+  function getGuestInviteUrl(g) {
+    const baseUrl = ((adminData && adminData.settings && adminData.settings.URL_SITO_GITHUB) || SITE_URL).replace(/\/?$/, '/');
+    return `${baseUrl}?codice=${encodeURIComponent(g.codice)}`;
+  }
+
+  function copyGuestUrl(idx, btn) {
+    const g = adminData.guests[idx];
+    if (!g) return;
+    navigator.clipboard.writeText(getGuestInviteUrl(g)).then(() => {
       const old = btn.textContent;
       btn.textContent = 'Copiato!';
       setTimeout(() => { btn.textContent = old; }, 1400);
     });
   }
 
+  function openWhatsAppByIndex(idx) {
+    const g = adminData.guests[idx];
+    if (!g) return;
+    const url = getGuestInviteUrl(g);
+    const dataTxt = (adminData.settings && adminData.settings.DATA_CONFERMATA) || 'da definire insieme';
+    let msg = '';
+
+    if (waTemplate === 'sollecito') {
+      msg = `Ciao ${g.nomeInvitato}! 🤠 Il Barista del Silver Dollar Saloon aspetta ancora la tua risposta per la cena con delitto Way Out West!\n\nApri il tuo link personale e seleziona i giorni in cui ci sei:\n${url}`;
+    } else if (waTemplate === 'sblocco') {
+      msg = `Ciao ${g.nomeInvitato}! 🔓 La cassaforte del Silver Dollar Saloon è APERTA!\n\nLa data confermata è: ${dataTxt}.\nApri il tuo link personale per scaricare il libretto segreto di ${g.personaggio} (e aggiungerla al calendario). Mi raccomando: acqua in bocca sui segreti fino alla serata! 🤫\n${url}`;
+    } else {
+      msg = `Ciao ${g.nomeInvitato}! 🤠 Sei ufficialmente invitato/a al Silver Dollar Saloon di Cactus Gulch (1884) per la cena con delitto *Way Out West*!\n\nApri il tuo invito personale per scoprire il tuo personaggio, i consigli per il costume e segnare i giorni in cui puoi esserci:\n${url}`;
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  }
+
   // =========================================================================
-  // GENERATORE QR CODE STATICI
+  // REGIA SERATA (TIMERS + SCALETTA DEL BARISTA)
   // =========================================================================
-  function openQrModal(nome, personaggio, url, codice) {
-    document.getElementById('qrModalTitle').textContent = nome;
-    document.getElementById('qrModalSub').textContent = `${personaggio} · Codice: ${codice}`;
+  function getSavedChecks() {
+    try { return JSON.parse(localStorage.getItem('saloon_regia_checks') || '{}'); }
+    catch (_) { return {}; }
+  }
+
+  function toggleRegiaCheck(id) {
+    const checks = getSavedChecks();
+    checks[id] = !checks[id];
+    localStorage.setItem('saloon_regia_checks', JSON.stringify(checks));
+    renderRegiaTab(document.getElementById('adminTabContent'));
+  }
+
+  function resetRegiaChecks() {
+    if (!confirm('Vuoi azzerare tutte le spunte della scaletta?')) return;
+    localStorage.removeItem('saloon_regia_checks');
+    renderRegiaTab(document.getElementById('adminTabContent'));
+  }
+
+  function addRegiaTimer(minutes, defaultLabel) {
+    const customInput = document.getElementById('customTimerLabel');
+    const custom = customInput ? customInput.value.trim() : '';
+    const label = custom || defaultLabel;
+    if (customInput) customInput.value = '';
+
+    regiaTimers.push({
+      id: Date.now() + Math.random(),
+      label,
+      endAt: Date.now() + minutes * 60 * 1000,
+      alerted: false
+    });
+    ensureTimerLoop();
+    renderTimersOnly();
+  }
+
+  function removeRegiaTimer(id) {
+    regiaTimers = regiaTimers.filter(t => t.id !== id);
+    renderTimersOnly();
+  }
+
+  function ensureTimerLoop() {
+    if (regiaTimerTick) return;
+    regiaTimerTick = setInterval(() => {
+      if (regiaTimers.length === 0) {
+        clearInterval(regiaTimerTick);
+        regiaTimerTick = null;
+        return;
+      }
+      const now = Date.now();
+      regiaTimers.forEach(t => {
+        if (!t.alerted && now >= t.endAt) {
+          t.alerted = true;
+          playBeep();
+        }
+      });
+      if (adminTab === 'regia') renderTimersOnly();
+    }, 1000);
+  }
+
+  function formatRemaining(ms) {
+    if (ms <= 0) return '00:00';
+    const totSec = Math.ceil(ms / 1000);
+    const m = Math.floor(totSec / 60);
+    const s = totSec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function renderTimersOnly() {
+    const box = document.getElementById('regiaTimersBox');
+    if (!box) return;
+    if (regiaTimers.length === 0) {
+      box.innerHTML = `<p class="small-muted" style="margin-top:10px;">Nessun timer attivo. Clicca un pulsante qui sopra per avviare un conto alla rovescia (puoi tenerne aperti più di uno insieme).</p>`;
+      return;
+    }
+    const now = Date.now();
+    box.innerHTML = `<div class="timer-grid">` + regiaTimers.map(t => {
+      const rem = t.endAt - now;
+      const done = rem <= 0;
+      return `
+        <div class="timer-card ${done ? 'done' : ''}">
+          <div style="font-family:'Cinzel',serif;font-weight:700;font-size:0.9rem;">${esc(t.label)}</div>
+          <div class="timer-clock">${done ? 'TEMPO!' : formatRemaining(rem)}</div>
+          <button class="btn secondary sm" onclick="removeRegiaTimer(${t.id})">${done ? 'OK, chiudi' : 'Annulla'}</button>
+        </div>
+      `;
+    }).join('') + `</div>`;
+  }
+
+  function renderRegiaTab(container) {
+    if (!container) return;
+    const checks = getSavedChecks();
+
+    const stepsHtml = REGIA_STEPS.map(st => {
+      const isChecked = !!checks[st.id];
+      return `
+        <label class="check-item ${isChecked ? 'checked' : ''}">
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRegiaCheck('${st.id}')">
+          <div class="check-text">
+            <div><span class="badge">${esc(st.time)}</span> <strong>${esc(st.title)}</strong></div>
+            <div class="small-muted" style="margin-top:4px;">${esc(st.desc)}</div>
+          </div>
+        </label>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="card highlight">
+        <h2>⏱️ Cronometri Rapidi del Barista</h2>
+        <div style="max-width:420px;margin-bottom:10px;">
+          <input type="text" id="customTimerLabel" placeholder="Nota opzionale (es. Veleno su Doc, Arresto Scaltro...)">
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn secondary sm" onclick="addRegiaTimer(20, 'Lettura iniziale (20m)')">📖 20 min · Lettura</button>
+          <button class="btn gold sm" onclick="addRegiaTimer(10, 'Risposta Telegramma (10m)')">📨 10 min · Telegramma</button>
+          <button class="btn sm" onclick="addRegiaTimer(10, 'Svenimento / Veleno (10m)')">☠️ 10 min · Svenimento / Veleno</button>
+          <button class="btn secondary sm" onclick="addRegiaTimer(5, 'Arresto pre-sentenza (5m)')">⛓️ 5 min · Arresto pre-sentenza</button>
+          <button class="btn secondary sm" onclick="addRegiaTimer(15, 'Arresto post-sentenza (15m)')">⛓️ 15 min · Arresto post-sentenza</button>
+          <button class="btn green sm" onclick="addRegiaTimer(50, 'Climax post-sentenza (50m)')">⚖️ 50 min · Post-sentenza</button>
+        </div>
+        <div id="regiaTimersBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📜 Scaletta Ufficiale della Serata</span>
+          <button class="btn secondary sm" onclick="resetRegiaChecks()">Azzera spunte</button>
+        </h2>
+        ${stepsHtml}
+      </div>
+
+      <div class="card">
+        <h2>🧠 Promemoria Regole Critiche (10 vs 14 giocatori)</h2>
+        <details>
+          <summary>Combattimento, Veleno, Cure e Arresti</summary>
+          <ul class="small-muted" style="padding-left:18px;margin-bottom:0;">
+            <li><strong>Svenimento:</strong> chi perde a sasso-carta-forbice contro un'arma resta seduto 10 minuti. Curabile subito col <em>Kit di pronto soccorso</em>. Prima della sentenza si riprende comunque dopo 10 min; dopo la sentenza muore se non curato (consegna <em>Con il tuo ultimo respiro!</em>).</li>
+            <li><strong>Veleno:</strong> toglie subito tutte le abilità; si cura <em>solo</em> con i semi di <em>yerba buena</em>. Prima della sentenza uccide 10 minuti dopo la sentenza; dopo la sentenza uccide in 10 minuti.</li>
+            <li><strong>Borseggio:</strong> il ladro barra l'uso e indica vittima + oggetto (o max $50); il Barista preleva discretamente l'oggetto dalla vittima (o uno a caso se manca).</li>
+            <li><strong>Mappa autentica del filone d'argento:</strong> unisce <em>Roccia delle Tre Dita</em> (Lucia) + <em>Burrone del Cane Morto</em> (Daniele). Le altre due metà (Biagia e Elia) compongono la mappa falsa.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Attenzione ai 4 foglietti "Informazioni aggiuntive"</summary>
+          <p class="small-muted" style="margin-bottom:0;">
+            I 4 foglietti extra (per Daniele Beltempo, Scaltro Lepri, Cerva Veloce e Giovanni Paoloni) servono <strong>solo nell'edizione da 10 giocatori</strong> (quando mancano Abele Baldi e Tre Piume). Se giochi con l'edizione estesa da 14 giocatori che include anche Abele, Caterina, Tre Piume e Sun Li, <strong>non inserirli</strong> nelle buste!
+          </p>
+        </details>
+      </div>
+    `;
+
+    renderTimersOnly();
+  }
+
+  // =========================================================================
+  // GENERATORE QR CODE STATICI & INVITI WESTERN STAMPABILI
+  // =========================================================================
+  function openQrModalByIndex(idx) {
+    const g = adminData.guests[idx];
+    if (!g) return;
+    const url = getGuestInviteUrl(g);
+    document.getElementById('qrModalTitle').textContent = g.nomeInvitato;
+    document.getElementById('qrModalSub').textContent = `${g.personaggio} · Codice: ${g.codice}`;
     document.getElementById('qrModalUrl').textContent = url;
     const box = document.getElementById('qrCanvasBox');
     box.innerHTML = '';
@@ -1202,7 +1463,7 @@
     });
     currentQrMeta = {
       url,
-      filename: `QR_${nome.replace(/[^a-z0-9]/gi, '_')}_${personaggio.replace(/[^a-z0-9]/gi, '_')}.png`
+      filename: `QR_${g.nomeInvitato.replace(/[^a-z0-9]/gi, '_')}_${g.personaggio.replace(/[^a-z0-9]/gi, '_')}.png`
     };
     document.getElementById('qrModal').classList.add('open');
   }
@@ -1226,43 +1487,122 @@
     navigator.clipboard.writeText(currentQrMeta.url).then(() => alert('Link copiato negli appunti!'));
   }
 
-  function printAllQrs() {
+  function printAllInvites() {
     if (!adminData || !adminData.guests) return;
-    const baseUrl = (adminData.settings.URL_SITO_GITHUB || SITE_URL).replace(/\/?$/, '/');
+    const set = adminData.settings || {};
+    const dataTxt = set.DATA_CONFERMATA || 'Data da scegliere insieme sul portale';
+    const luogoTxt = set.LUOGO || 'Silver Dollar Saloon';
+    const payload = adminData.guests.map(g => ({
+      nome: g.nomeInvitato,
+      personaggio: g.personaggio,
+      categoria: g.categoria,
+      ruolo: g.ruoloBreve,
+      costume: g.consigliCostume,
+      codice: g.codice,
+      url: getGuestInviteUrl(g)
+    }));
+
     const w = window.open('', '_blank');
-    const itemsHtml = adminData.guests.map((g, i) => `
-      <div class="qr-card">
-        <div class="t1">${esc(g.nomeInvitato)}</div>
-        <div class="t2">${esc(g.personaggio)}</div>
-        <div id="pqr-${i}" class="qr-slot"></div>
-        <div class="t3">Codice: <strong>${esc(g.codice)}</strong></div>
+    const cardsHtml = payload.map((g, i) => `
+      <div class="invite-card">
+        <div class="inv-top">
+          <div class="inv-eyebrow">INVITO UFFICIALE · CACTUS GULCH · 1884</div>
+          <div class="inv-title">Silver Dollar Saloon</div>
+          <div class="inv-sub">Way Out West — 20° Anniversario</div>
+        </div>
+        <div class="inv-body">
+          <div class="inv-left">
+            <div class="inv-for">Riservato a: <strong>${esc(g.nome)}</strong></div>
+            <div class="inv-char-lbl">Interpreterai il personaggio di:</div>
+            <div class="inv-char">${esc(g.personaggio)}</div>
+            <div class="inv-role">${esc(g.categoria)} · <em>${esc(g.ruolo)}</em></div>
+            <div class="inv-meta">
+              <strong>Data:</strong> ${esc(dataTxt)}<br>
+              <strong>Luogo:</strong> ${esc(luogoTxt)}
+            </div>
+            <div class="inv-costume"><strong>Costume:</strong> ${esc(g.costume)}</div>
+          </div>
+          <div class="inv-right">
+            <div id="pqr-${i}" class="qr-slot"></div>
+            <div class="inv-scan">Scansiona per confermare,<br>scegliere i giorni e aprire<br>il tuo fascicolo segreto</div>
+            <div class="inv-code">Codice: <strong>${esc(g.codice)}</strong></div>
+          </div>
+        </div>
       </div>
     `).join('');
 
     w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
-      <title>QR Inviti - Silver Dollar Saloon</title>
+      <title>Inviti Western Stampabili - Silver Dollar Saloon</title>
+      <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,700;1,400&family=Rye&display=swap" rel="stylesheet">
       <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
       <style>
-        body { font-family: Georgia, serif; padding: 20px; color: #2a1810; }
-        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .qr-card { border: 2px dashed #8b6843; padding: 14px; text-align: center; page-break-inside: avoid; }
-        .t1 { font-weight: bold; font-size: 16px; }
-        .t2 { font-size: 13px; color: #7c1d1d; margin-bottom: 10px; }
-        .qr-slot { display: inline-block; }
-        .t3 { font-size: 12px; margin-top: 8px; }
-        @media print { .no-print { display: none; } }
+        * { box-sizing: border-box; }
+        body { font-family: 'Lora', Georgia, serif; padding: 18px; color: #2a1810; background: #eee; margin: 0; }
+        .toolbar {
+          display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+          background: #2f1b10; color: #f4e7ce; padding: 12px 18px; margin-bottom: 18px;
+        }
+        .toolbar button {
+          font-family: 'Cinzel', serif; font-weight: 700; padding: 8px 14px; cursor: pointer;
+          border: 1px solid #d9a441; background: #7c1d1d; color: #fff;
+        }
+        .toolbar button.sec { background: #ead6b0; color: #2a1810; }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 820px; margin: 0 auto; }
+        .grid.compact { grid-template-columns: repeat(2, 1fr); max-width: 960px; }
+        .invite-card {
+          background: #f7ecd6;
+          border: 3px solid #4a2c1b;
+          outline: 1.5px solid #b8860b;
+          outline-offset: -7px;
+          padding: 16px 18px;
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+        .inv-top { text-align: center; border-bottom: 2px double #8b6843; padding-bottom: 8px; margin-bottom: 12px; }
+        .inv-eyebrow { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 2px; color: #7c1d1d; font-weight: 700; }
+        .inv-title { font-family: 'Rye', serif; font-size: 24px; line-height: 1.1; margin: 2px 0; }
+        .inv-sub { font-family: 'Cinzel', serif; font-size: 11px; color: #5c3d2e; }
+        .inv-body { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+        .inv-left { flex: 1; }
+        .inv-for { font-size: 13px; margin-bottom: 6px; }
+        .inv-char-lbl { font-size: 11px; color: #5c3d2e; text-transform: uppercase; font-family: 'Cinzel', serif; }
+        .inv-char { font-family: 'Rye', serif; font-size: 20px; color: #7c1d1d; margin: 2px 0; }
+        .inv-role { font-size: 12px; margin-bottom: 8px; }
+        .inv-meta { font-size: 11.5px; background: rgba(234,214,176,0.65); padding: 6px 8px; border-left: 2px solid #7c1d1d; margin-bottom: 7px; }
+        .inv-costume { font-size: 11px; color: #3d271c; }
+        .inv-right { text-align: center; width: 150px; flex-shrink: 0; }
+        .qr-slot { display: inline-block; padding: 6px; background: #fff; border: 1.5px solid #2a1810; }
+        .inv-scan { font-size: 10px; color: #5c3d2e; margin-top: 5px; line-height: 1.25; }
+        .inv-code { font-size: 11px; margin-top: 4px; }
+
+        /* Modalità compatta (solo nome + ruolo + QR) */
+        .grid.compact .inv-title { font-size: 17px; }
+        .grid.compact .inv-meta, .grid.compact .inv-costume, .grid.compact .inv-role { display: none; }
+        .grid.compact .inv-body { flex-direction: column; text-align: center; gap: 8px; }
+        .grid.compact .inv-right { width: auto; }
+
+        @media print {
+          body { background: #fff; padding: 0; }
+          .no-print { display: none !important; }
+          .invite-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
       </style>
     </head><body>
-      <div class="top no-print">
-        <h2>QR Code Statici · Silver Dollar Saloon</h2>
-        <button onclick="window.print()" style="padding:10px 18px;font-size:15px;cursor:pointer;">🖨️ Stampa / Salva come PDF</button>
+      <div class="toolbar no-print">
+        <div><strong>Inviti Stampabili · Silver Dollar Saloon</strong> (ricorda di attivare "Grafica di sfondo" in stampa)</div>
+        <div style="display:flex;gap:8px;">
+          <button class="sec" onclick="document.getElementById('cardGrid').classList.remove('compact')">Inviti Western Completi (2/A4)</button>
+          <button class="sec" onclick="document.getElementById('cardGrid').classList.add('compact')">Tessere Compatte QR (6/A4)</button>
+          <button onclick="window.print()">🖨️ Stampa / Salva PDF</button>
+        </div>
       </div>
-      <div class="grid">${itemsHtml}</div>
+      <div class="grid" id="cardGrid">${cardsHtml}</div>
       <script>
-        const guests = ${JSON.stringify(adminData.guests.map(g => ({ url: baseUrl + '?codice=' + encodeURIComponent(g.codice) })))};
+        const guests = ${JSON.stringify(payload.map(g => ({ url: g.url })))};
         guests.forEach((g, i) => {
-          new QRCode(document.getElementById('pqr-' + i), { text: g.url, width: 140, height: 140, colorDark: '#2a1810', colorLight: '#ffffff' });
+          new QRCode(document.getElementById('pqr-' + i), {
+            text: g.url, width: 122, height: 122, colorDark: '#2a1810', colorLight: '#ffffff'
+          });
         });
       <\/script>
     </body></html>`);
