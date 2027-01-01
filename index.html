@@ -131,6 +131,27 @@
     .badge.forse { background: #f7eccd; border-color: var(--gold); color: #7a5700; }
     .badge.wait { background: #e6dfd4; border-color: #7c6f63; color: #5c5148; }
 
+    .date-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .date-chip {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      background: rgba(217, 164, 65, 0.22);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      text-transform: capitalize;
+    }
+    .date-chip.past {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
     .char-name {
       font-family: 'Rye', serif;
       font-size: clamp(1.35rem, 4vw, 1.9rem);
@@ -338,7 +359,7 @@
     .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--crimson); }
     .check-item.checked .check-text { text-decoration: line-through; opacity: 0.6; }
 
-    /* Modal QR */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -348,6 +369,7 @@
       justify-content: center;
       padding: 16px;
       z-index: 999;
+      overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
@@ -360,6 +382,31 @@
       padding: 24px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-box.wide-modal {
+      max-width: 560px;
+      text-align: left;
+    }
+    .modal-section {
+      background: rgba(255, 250, 240, 0.72);
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .modal-section h4 {
+      font-family: 'Cinzel', serif;
+      margin: 0 0 8px;
+      color: var(--crimson);
+      font-size: 0.95rem;
+    }
+    .field-lbl {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 8px 0 4px;
     }
     #qrCanvasBox { display: inline-block; padding: 12px; background: #fff; border: 2px solid var(--ink); margin: 12px 0; }
 
@@ -413,9 +460,66 @@
   </div>
 </div>
 
+<!-- Modal Riassegnazione / Scambio Ruoli -->
+<div class="modal-backdrop" id="roleModal" onclick="if(event.target===this) closeRoleModal()">
+  <div class="modal-box wide-modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <h3 id="roleModalTitle" style="margin-bottom:2px;">Gestione Ruolo</h3>
+        <div id="roleModalSub" class="small-muted"></div>
+      </div>
+      <button class="btn secondary sm" onclick="closeRoleModal()">✕</button>
+    </div>
+
+    <div class="modal-section">
+      <h4>🔄 Scambia personaggio con un altro invitato</h4>
+      <p class="small-muted" style="margin:0 0 10px;">
+        Scambia <strong>personaggio, costume e link PDF</strong> tra i due ospiti. I <strong>QR code già consegnati</strong>, i nomi, le risposte e le date restano invariati sulle persone.
+      </p>
+      <select id="roleSwapSelect"></select>
+      <div class="btn-row">
+        <button class="btn gold" id="btnConfirmSwap" onclick="confirmRoleSwap()">Scambia i due personaggi</button>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h4>👤 Sostituisci invitato su questo ruolo / QR</h4>
+      <p class="small-muted" style="margin:0 0 8px;">
+        Utile se qualcuno dà buca e vuoi assegnare questo stesso personaggio (e link/QR) a un'altra persona.
+      </p>
+      <label class="field-lbl" for="roleEditGuestName">Nome invitato</label>
+      <input type="text" id="roleEditGuestName" placeholder="Nome del nuovo invitato">
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.85rem;cursor:pointer;">
+        <input type="checkbox" id="roleResetRsvpCheck" style="width:16px;height:16px;accent-color:var(--crimson);">
+        <span>Azzera anche risposta (RSVP), date scelte e allergie della persona precedente</span>
+      </label>
+      <div class="btn-row">
+        <button class="btn" id="btnSaveGuestReplace" onclick="confirmGuestInfoUpdate(false)">Salva cambio invitato</button>
+      </div>
+    </div>
+
+    <details style="margin-top:12px;">
+      <summary>✏️ Modifica testi del personaggio (senza toccare i PDF)</summary>
+      <label class="field-lbl" for="roleEditChar">Personaggio</label>
+      <input type="text" id="roleEditChar">
+      <label class="field-lbl" for="roleEditCat">Categoria</label>
+      <input type="text" id="roleEditCat">
+      <label class="field-lbl" for="roleEditShort">Ruolo breve</label>
+      <input type="text" id="roleEditShort">
+      <label class="field-lbl" for="roleEditCostume">Consigli costume</label>
+      <textarea id="roleEditCostume"></textarea>
+      <div class="btn-row">
+        <button class="btn secondary" id="btnSaveCharDetails" onclick="confirmGuestInfoUpdate(true)">Salva dettagli personaggio</button>
+      </div>
+    </details>
+
+    <div id="roleModalFeedback"></div>
+  </div>
+</div>
+
 <script>
   // =========================================================================
-  // CONFIGURAZIONE: INCOLLA QUI SOTTO L'URL DELL'APP WEB DI GOOGLE APPS SCRIPT
+  // CONFIGURAZIONE: URL DELL'APP WEB DI GOOGLE APPS SCRIPT
   // =========================================================================
   const API_URL = 'https://script.google.com/macros/s/AKfycbxf7H-3OG9hV2Vb7H9n0WDyAWuu1C2JC7-SXg7hj1RhqEu8wldkfXPEBc6vso43zL8Ouw/exec';
   const SITE_URL = 'https://maffigabri.github.io/Way_Out_West/';
@@ -434,13 +538,14 @@
   let adminTab = 'overview';
   let waTemplate = 'invito';
   let currentQrMeta = { url: '', filename: 'qr.png' };
+  let roleModalGuestIndex = -1;
 
   // Stato PDF Invito caricato dal Barista
   let invitePdfBytes = null;
   let invitePdfInfo = { name: '', pageCount: 0 };
 
-  // Stato Regia Serata
-  let regiaTimers = [];
+  // Stato Regia Serata (persistente in localStorage)
+  let regiaTimers = loadSavedTimers();
   let regiaTimerTick = null;
   const REGIA_STEPS = [
     { id: 's1', time: '19:00 – 19:30', title: 'Arrivo ospiti, buste e foto', desc: 'Consegna la busta (targhetta, carte oggetto, denaro, eventuale libretto) e fai accomodare per fazione (Abitanti, Forestieri, Nativi). Concedi almeno 20 minuti di lettura e scatta le foto costume prima di iniziare!' },
@@ -479,10 +584,44 @@
     return `${y}-${m}-${day}`;
   }
 
+  function normalizeIsoDate(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+    const d = new Date(s);
+    if (!isNaN(d.getTime()) && d.getFullYear() >= 2020 && d.getFullYear() <= 2100) {
+      return toLocalISO(d);
+    }
+    return null;
+  }
+
+  function cleanDateList(arr) {
+    if (!Array.isArray(arr)) return [];
+    const set = new Set();
+    arr.forEach(item => {
+      const iso = normalizeIsoDate(item);
+      if (iso) set.add(iso);
+    });
+    return Array.from(set).sort();
+  }
+
   function formatItalianDate(iso) {
-    const [y, m, d] = iso.split('-').map(Number);
+    const clean = normalizeIsoDate(iso);
+    if (!clean) return String(iso || '');
+    const [y, m, d] = clean.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
     return dt.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'long' });
+  }
+
+  function formatShortItalianDate(iso) {
+    const clean = normalizeIsoDate(iso);
+    if (!clean) return String(iso || '');
+    const [y, m, d] = clean.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
   }
 
   function sanitizeFilename(str) {
@@ -548,6 +687,7 @@
       renderSetupWarning();
       return;
     }
+    if (regiaTimers.length > 0) ensureTimerLoop();
     if (params.get('admin') === '1') {
       posterBox.classList.add('wide');
       renderAdminEntry();
@@ -593,7 +733,7 @@
   // CALENDARIO .ICS & GOOGLE CALENDAR PER INVITATI
   // =========================================================================
   function parseCalStartEnd(isoLocal) {
-    const m = String(isoLocal || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    const m = String(isoLocal || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
     if (!m) return null;
     const start = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0);
     const end = new Date(start.getTime() + 3.5 * 60 * 60 * 1000);
@@ -660,7 +800,11 @@
       }
       stateGuest = res.guest;
       stateEvent = res.event;
-      selectedDates = new Set(stateGuest.dateDisponibili || []);
+      const todayIso = toLocalISO(new Date());
+      const cleaned = cleanDateList(stateGuest.dateDisponibili || []);
+      stateGuest.dateDisponibili = cleaned;
+      // Mantiene selezionate tutte le date future (evita conteggi "fantasma" di date già passate)
+      selectedDates = new Set(cleaned.filter(d => d >= todayIso));
       selectedRsvp = ['SI', 'NO', 'FORSE'].includes(stateGuest.risposta) ? stateGuest.risposta : 'SI';
       renderGuestPage();
     } catch (err) {
@@ -788,6 +932,7 @@
               <button type="button" class="btn secondary sm" onclick="clearDates()">Azzera date</button>
             </div>
           </div>
+          <div id="selectedDatesSummary" class="date-chips" style="margin-bottom:10px;"></div>
           <div id="calendarContainer"></div>
         </div>
 
@@ -822,6 +967,14 @@
     if (calSec) calSec.style.display = selectedRsvp === 'NO' ? 'none' : 'block';
     const lbl = document.getElementById('selectedCountLabel');
     if (lbl) lbl.textContent = `Date selezionate: ${selectedDates.size}`;
+
+    const summary = document.getElementById('selectedDatesSummary');
+    if (summary) {
+      const sorted = Array.from(selectedDates).sort();
+      summary.innerHTML = sorted.length
+        ? sorted.map(iso => `<span class="date-chip">${esc(formatShortItalianDate(iso))}</span>`).join('')
+        : `<span class="small-muted">Nessun giorno selezionato sul calendario.</span>`;
+    }
   }
 
   function getWindowDates() {
@@ -907,16 +1060,17 @@
     fb.innerHTML = '';
 
     try {
+      const datesToSend = selectedRsvp === 'NO' ? [] : Array.from(selectedDates).sort();
       const res = await apiPost({
         action: 'rsvp',
         code: stateGuest.codice,
         risposta: selectedRsvp,
-        dateDisponibili: selectedRsvp === 'NO' ? [] : Array.from(selectedDates).sort(),
+        dateDisponibili: datesToSend,
         allergieNote: note
       });
       if (res.ok) {
         stateGuest.risposta = selectedRsvp;
-        stateGuest.dateDisponibili = selectedRsvp === 'NO' ? [] : Array.from(selectedDates).sort();
+        stateGuest.dateDisponibili = datesToSend;
         stateGuest.allergieNote = note;
 
         const badge = document.getElementById('guestStatusBadge');
@@ -982,6 +1136,12 @@
         return;
       }
       sessionStorage.setItem('saloon_admin_pw', adminPassword);
+      // Normalizza sempre le date ricevute
+      if (Array.isArray(res.guests)) {
+        res.guests.forEach(g => {
+          g.dateDisponibili = cleanDateList(g.dateDisponibili || []);
+        });
+      }
       adminData = res;
       renderAdminDashboard();
     } catch (err) {
@@ -1099,6 +1259,13 @@
       const inviteUrl = `${baseUrl}?codice=${encodeURIComponent(g.codice)}`;
       const isEffOpen = g.sbloccoSingolo === 'SI' || (g.sbloccoSingolo === 'AUTO' && isGlobalOpen);
 
+      const dateChipsHtml = (g.dateDisponibili && g.dateDisponibili.length)
+        ? `<div class="date-chips">${g.dateDisponibili.map(iso => {
+            const isPast = iso < todayIso;
+            return `<span class="date-chip ${isPast ? 'past' : ''}">${esc(formatShortItalianDate(iso))}</span>`;
+          }).join('')}</div>`
+        : `<div class="small-muted" style="margin-top:3px;">Nessuna data scelta</div>`;
+
       return `
         <tr>
           <td>
@@ -1110,9 +1277,9 @@
             <span class="small-muted">${esc(g.categoria)} ${g.haPdfCompleto ? '· 📄 PDF ok' : '· ⚠️ Link PDF mancante'}</span>
           </td>
           <td>
-            <span class="badge ${bCls}">${esc(g.risposta)}</span><br>
-            <span class="small-muted">${g.dateDisponibili.length} date scelte</span>
-            ${g.allergieNote ? `<div class="small-muted" style="margin-top:4px;color:var(--crimson);">🍽️ ${esc(g.allergieNote)}</div>` : ''}
+            <span class="badge ${bCls}">${esc(g.risposta)}</span>
+            ${dateChipsHtml}
+            ${g.allergieNote ? `<div class="small-muted" style="margin-top:5px;color:var(--crimson);">🍽️ ${esc(g.allergieNote)}</div>` : ''}
           </td>
           <td>
             <select onchange="updateGuestLockByIndex(${idx}, this.value)" style="width:auto;padding:5px;font-size:0.8rem;">
@@ -1124,6 +1291,7 @@
           </td>
           <td>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn sm" onclick="openRoleModalByIndex(${idx})" title="Scambia ruolo o sostituisci invitato">🔄 Ruolo</button>
               <button class="btn wa sm" onclick="openWhatsAppByIndex(${idx})" title="Invia messaggio su WhatsApp">WhatsApp</button>
               <button class="btn gold sm" onclick="openQrModalByIndex(${idx})">QR</button>
               <button class="btn secondary sm" onclick="copyGuestUrl(${idx}, this)">Copia</button>
@@ -1179,6 +1347,40 @@
       </div>
 
       <div class="card">
+        <h2>📆 Quando ci siete tutti? (Classifica Date Future)</h2>
+        ${topDatesHtml}
+        ${hiddenPastCount > 0 ? `<div class="small-muted" style="margin-top:8px;">ℹ️ Le date già trascorse vengono nascoste automaticamente dalla classifica.</div>` : ''}
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>👥 Lista Invitati, Ruoli, WhatsApp & QR</span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:normal;">
+            Messaggio WhatsApp:
+            <select id="waTemplateSelect" onchange="waTemplate=this.value" style="width:auto;padding:4px 8px;font-size:0.8rem;">
+              <option value="invito" ${waTemplate==='invito'?'selected':''}>🤠 Invito iniziale</option>
+              <option value="sollecito" ${waTemplate==='sollecito'?'selected':''}>⏰ Sollecito risposta</option>
+              <option value="sblocco" ${waTemplate==='sblocco'?'selected':''}>🔓 Cassaforte PDF aperta</option>
+            </select>
+          </span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invitato</th>
+                <th>Personaggio</th>
+                <th>Risposta, Date & Note</th>
+                <th>Vista PDF</th>
+                <th>Azioni Rapide</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>📄 Timbra il tuo PDF Invito (QR e Codice al centro dell'ultima pagina)</h2>
         <p class="small-muted" style="margin-top:0;">
           Carica il tuo file <strong>Way out West - Invito Italiano.pdf</strong> (quello con l'ultima pagina vuota): aggiungerò automaticamente il <strong>QR code e il codice personale centrati sull'ultima pagina</strong> per ogni invitato, direttamente sul tuo dispositivo.
@@ -1216,41 +1418,125 @@
         </div>
         <div id="pdfGenProgress" class="small-muted" style="margin-top:8px;"></div>
       </div>
-
-      <div class="card">
-        <h2>📆 Quando ci siete tutti? (Classifica Date Future)</h2>
-        ${topDatesHtml}
-        ${hiddenPastCount > 0 ? `<div class="small-muted" style="margin-top:8px;">ℹ️ Le date già trascorse vengono nascoste automaticamente.</div>` : ''}
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>👥 Lista Invitati, WhatsApp & QR</span>
-          <span style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:normal;">
-            Messaggio WhatsApp:
-            <select id="waTemplateSelect" onchange="waTemplate=this.value" style="width:auto;padding:4px 8px;font-size:0.8rem;">
-              <option value="invito" ${waTemplate==='invito'?'selected':''}>🤠 Invito iniziale</option>
-              <option value="sollecito" ${waTemplate==='sollecito'?'selected':''}>⏰ Sollecito risposta</option>
-              <option value="sblocco" ${waTemplate==='sblocco'?'selected':''}>🔓 Cassaforte PDF aperta</option>
-            </select>
-          </span>
-        </h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Invitato</th>
-                <th>Personaggio</th>
-                <th>Risposta & Note</th>
-                <th>Vista PDF</th>
-                <th>Azioni Rapide</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-      </div>
     `;
+  }
+
+  // =========================================================================
+  // RIASSEGNAZIONE / SCAMBIO RUOLI (SENZA INVALIDARE I QR)
+  // =========================================================================
+  function openRoleModalByIndex(idx) {
+    const guests = (adminData && adminData.guests) || [];
+    const g = guests[idx];
+    if (!g) return;
+    roleModalGuestIndex = idx;
+
+    document.getElementById('roleModalTitle').textContent = `${g.nomeInvitato} · ${g.personaggio}`;
+    document.getElementById('roleModalSub').textContent = `Codice QR: ${g.codice} · Stato: ${g.risposta}`;
+    document.getElementById('roleModalFeedback').innerHTML = '';
+
+    // Popola menu scambio con tutti gli altri invitati
+    const sel = document.getElementById('roleSwapSelect');
+    sel.innerHTML = guests
+      .map((other, i) => ({ other, i }))
+      .filter(x => x.i !== idx)
+      .map(x => `<option value="${x.i}">${esc(x.other.nomeInvitato)} — ${esc(x.other.personaggio)} (${esc(x.other.risposta)})</option>`)
+      .join('');
+
+    // Popola campi modifica/sostituzione
+    document.getElementById('roleEditGuestName').value = g.nomeInvitato || '';
+    document.getElementById('roleResetRsvpCheck').checked = false;
+    document.getElementById('roleEditChar').value = g.personaggio || '';
+    document.getElementById('roleEditCat').value = g.categoria || '';
+    document.getElementById('roleEditShort').value = g.ruoloBreve || '';
+    document.getElementById('roleEditCostume').value = g.consigliCostume || '';
+
+    document.getElementById('roleModal').classList.add('open');
+  }
+
+  function closeRoleModal() {
+    document.getElementById('roleModal').classList.remove('open');
+    roleModalGuestIndex = -1;
+  }
+
+  async function confirmRoleSwap() {
+    const guests = (adminData && adminData.guests) || [];
+    const gA = guests[roleModalGuestIndex];
+    const idxB = parseInt(document.getElementById('roleSwapSelect').value, 10);
+    const gB = guests[idxB];
+    if (!gA || !gB) return;
+
+    const ok = confirm(
+      `Vuoi scambiare i personaggi tra:\n\n` +
+      `• ${gA.nomeInvitato} (ora: ${gA.personaggio} → diventerà: ${gB.personaggio})\n` +
+      `• ${gB.nomeInvitato} (ora: ${gB.personaggio} → diventerà: ${gA.personaggio})\n\n` +
+      `I QR code già consegnati, le date e le risposte resteranno sui rispettivi ospiti.`
+    );
+    if (!ok) return;
+
+    const btn = document.getElementById('btnConfirmSwap');
+    const fb = document.getElementById('roleModalFeedback');
+    btn.disabled = true;
+    fb.innerHTML = `<div class="notice">Scambio ruoli e link PDF in corso sul Foglio Google...</div>`;
+
+    try {
+      const res = await apiPost({
+        action: 'admin_swap_roles',
+        password: adminPassword,
+        codeA: gA.codice,
+        codeB: gB.codice
+      });
+      if (res.ok) {
+        closeRoleModal();
+        loadAdminDashboard();
+      } else {
+        fb.innerHTML = `<div class="notice err">Errore: ${esc(res.error)}</div>`;
+      }
+    } catch (err) {
+      fb.innerHTML = `<div class="notice err">Errore di connessione: ${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function confirmGuestInfoUpdate(includeCharacterDetails) {
+    const guests = (adminData && adminData.guests) || [];
+    const g = guests[roleModalGuestIndex];
+    if (!g) return;
+
+    const fb = document.getElementById('roleModalFeedback');
+    const payload = {
+      action: 'admin_update_guest_info',
+      password: adminPassword,
+      code: g.codice
+    };
+
+    if (includeCharacterDetails) {
+      payload.personaggio = document.getElementById('roleEditChar').value.trim();
+      payload.categoria = document.getElementById('roleEditCat').value.trim();
+      payload.ruoloBreve = document.getElementById('roleEditShort').value.trim();
+      payload.consigliCostume = document.getElementById('roleEditCostume').value.trim();
+    } else {
+      const newName = document.getElementById('roleEditGuestName').value.trim();
+      if (!newName) {
+        fb.innerHTML = `<div class="notice err">Inserisci il nome del nuovo invitato.</div>`;
+        return;
+      }
+      payload.nomeInvitato = newName;
+      payload.resetRsvp = document.getElementById('roleResetRsvpCheck').checked;
+    }
+
+    fb.innerHTML = `<div class="notice">Salvataggio sul Foglio Google...</div>`;
+    try {
+      const res = await apiPost(payload);
+      if (res.ok) {
+        closeRoleModal();
+        loadAdminDashboard();
+      } else {
+        fb.innerHTML = `<div class="notice err">Errore: ${esc(res.error)}</div>`;
+      }
+    } catch (err) {
+      fb.innerHTML = `<div class="notice err">Errore di connessione: ${esc(err.message)}</div>`;
+    }
   }
 
   // =========================================================================
@@ -1359,18 +1645,12 @@
       ? Math.min(240, Math.round(width * 0.46))
       : Math.min(190, Math.round(width * 0.36));
 
-    // Calcolo altezza totale del blocco centrato
-    let boxH = 30; // margine superiore
-    boxH += 16;    // eyebrow
-    boxH += 22;    // titolo
+    let boxH = 30 + 16 + 22;
     if (opts.showName) boxH += 18 + 20 + 14;
     else boxH += 10;
-    boxH += qrSize + 16; // qr + cornice bianca
-    boxH += 18;    // label codice
-    boxH += 33;    // riquadro codice
-    boxH += 18 + 13; // due righe istruzioni
+    boxH += qrSize + 16 + 18 + 33 + 18 + 13;
     if (opts.showUrl) boxH += 16;
-    boxH += 26;    // margine inferiore
+    boxH += 26;
 
     const boxW = Math.min(width - 64, Math.max(qrSize + 130, width * 0.72));
     const boxX = (width - boxW) / 2;
@@ -1409,7 +1689,6 @@
       y -= 10;
     }
 
-    // Riquadro QR
     const qrPad = 8;
     const qrBoxSize = qrSize + qrPad * 2;
     const qrBoxY = y - qrBoxSize;
@@ -1644,8 +1923,23 @@
   }
 
   // =========================================================================
-  // REGIA SERATA (TIMERS + SCALETTA DEL BARISTA)
+  // REGIA SERATA (TIMERS PERSISTENTI + SCALETTA DEL BARISTA)
   // =========================================================================
+  function loadSavedTimers() {
+    try {
+      const arr = JSON.parse(localStorage.getItem('saloon_regia_timers') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveTimers() {
+    try {
+      localStorage.setItem('saloon_regia_timers', JSON.stringify(regiaTimers));
+    } catch (_) {}
+  }
+
   function getSavedChecks() {
     try { return JSON.parse(localStorage.getItem('saloon_regia_checks') || '{}'); }
     catch (_) { return {}; }
@@ -1671,17 +1965,19 @@
     if (customInput) customInput.value = '';
 
     regiaTimers.push({
-      id: Date.now() + Math.random(),
+      id: Date.now() + Math.floor(Math.random() * 1000),
       label,
       endAt: Date.now() + minutes * 60 * 1000,
       alerted: false
     });
+    saveTimers();
     ensureTimerLoop();
     renderTimersOnly();
   }
 
   function removeRegiaTimer(id) {
     regiaTimers = regiaTimers.filter(t => t.id !== id);
+    saveTimers();
     renderTimersOnly();
   }
 
@@ -1694,12 +1990,15 @@
         return;
       }
       const now = Date.now();
+      let changed = false;
       regiaTimers.forEach(t => {
         if (!t.alerted && now >= t.endAt) {
           t.alerted = true;
+          changed = true;
           playBeep();
         }
       });
+      if (changed) saveTimers();
       if (adminTab === 'regia') renderTimersOnly();
     }, 1000);
   }
@@ -1716,7 +2015,7 @@
     const box = document.getElementById('regiaTimersBox');
     if (!box) return;
     if (regiaTimers.length === 0) {
-      box.innerHTML = `<p class="small-muted" style="margin-top:10px;">Nessun timer attivo. Clicca un pulsante qui sopra per avviare un conto alla rovescia (puoi tenerne aperti più di uno insieme).</p>`;
+      box.innerHTML = `<p class="small-muted" style="margin-top:10px;">Nessun timer attivo. Clicca un pulsante qui sopra per avviare un conto alla rovescia (restano salvati anche se ricarichi la pagina).</p>`;
       return;
     }
     const now = Date.now();
