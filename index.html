@@ -203,6 +203,7 @@
     .btn:hover { background: var(--crimson-hover); }
     .btn:active { transform: translateY(1px); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.disabled-link { opacity: 0.45; pointer-events: none; }
     .btn.secondary { background: var(--parchment-alt); color: var(--ink); border-color: var(--border); }
     .btn.secondary:hover { background: #dfc596; }
     .btn.gold { background: var(--gold); color: #fffdf7; border-color: var(--ink); }
@@ -320,6 +321,38 @@
     .notice.ok { border-color: var(--green); background: rgba(38, 89, 51, 0.15); color: #194022; }
     .notice.err { border-color: var(--crimson); background: rgba(124, 29, 29, 0.14); color: var(--crimson); }
 
+    /* Avviso segretezza Libretto */
+    .secret-alert {
+      background: #fff1f0;
+      border: 2px solid var(--crimson);
+      color: var(--crimson);
+      padding: 12px 14px;
+      margin: 12px 0;
+      text-align: left;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .oath-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      background: rgba(255, 250, 240, 0.9);
+      border: 1px solid var(--border);
+      padding: 12px;
+      margin: 14px 0;
+      cursor: pointer;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .oath-check input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--crimson);
+    }
+
     /* Dashboard */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 18px; }
     .kpi { text-align: center; background: rgba(255, 250, 240, 0.8); border: 1px solid var(--border); padding: 12px 8px; }
@@ -340,6 +373,33 @@
     .small-muted { font-size: 0.82rem; color: var(--ink-soft); }
 
     /* Regia Serata */
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mod-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: rgba(255, 250, 240, 0.7);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mod-toggle.active {
+      border-color: var(--green);
+      background: rgba(214, 234, 217, 0.55);
+    }
+    .mod-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--green);
+    }
     .timer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
     .timer-card { border: 2px solid var(--border); background: #fffaf0; padding: 12px; text-align: center; }
     .timer-card.done { border-color: var(--crimson); background: #f8dada; animation: pulseAlert 1s infinite alternate; }
@@ -517,6 +577,30 @@
   </div>
 </div>
 
+<!-- Modal Giuramento di Segretezza (prima di aprire il Libretto) -->
+<div class="modal-backdrop" id="secretBookletModal" onclick="if(event.target===this) closeSecretBookletModal()">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="eyebrow" style="color:var(--crimson);">🤫 ALTOLÀ, PISTOLERO · TOP SECRET</div>
+    <h3 style="margin:6px 0 8px;color:var(--crimson);">Questo libretto è SUPER SEGRETO!</h3>
+    <div class="secret-alert" style="margin-top:8px;">
+      <strong>🚫 Vietato condividerlo con chiunque — NEMMENO con il tuo partner, convivente o migliore amico!</strong>
+      <ul style="margin:8px 0 0;padding-left:18px;color:var(--ink);">
+        <li>Leggilo <strong>da solo/a</strong>, lontano da sguardi indiscreti.</li>
+        <li>Non commentare ad alta voce (nemmeno <em>"guarda che assurdità mi è capitata!"</em>) e non accennare ai tuoi obiettivi.</li>
+        <li>Ricorda: a Cactus Gulch anche la tua dolce metà potrebbe essere il tuo peggior nemico giurato!</li>
+      </ul>
+    </div>
+    <label class="oath-check">
+      <input type="checkbox" id="secretOathCheckbox" onchange="toggleSecretBookletBtn()">
+      <span><strong>Giuro sul Silver Dollar Saloon</strong> che sono da solo/a e non mostrerò né racconterò nulla del mio libretto a nessuno fino all'inizio della serata.</span>
+    </label>
+    <div class="btn-row" style="justify-content:center;">
+      <a class="btn gold disabled-link" id="btnOpenSecretPdf" href="#" target="_blank" rel="noopener" onclick="return handleSecretPdfClick(event)">📜 Apri il Libretto Segreto (PDF)</a>
+      <button type="button" class="btn secondary" onclick="closeSecretBookletModal()">Torna indietro</button>
+    </div>
+  </div>
+</div>
+
 <script>
   // =========================================================================
   // CONFIGURAZIONE: URL DELL'APP WEB DI GOOGLE APPS SCRIPT
@@ -547,17 +631,6 @@
   // Stato Regia Serata (persistente in localStorage)
   let regiaTimers = loadSavedTimers();
   let regiaTimerTick = null;
-  const REGIA_STEPS = [
-    { id: 's1', time: '19:00 – 19:30', title: 'Arrivo ospiti, buste e foto', desc: 'Consegna la busta (targhetta, carte oggetto, denaro, eventuale libretto) e fai accomodare per fazione (Abitanti, Forestieri, Nativi). Concedi almeno 20 minuti di lettura e scatta le foto costume prima di iniziare!' },
-    { id: 's2', time: '19:30', title: 'Inizio del gioco — Annuncio: Il corpo di Zico', desc: 'Sali metaforicamente sul bancone e leggi ad alta voce "Annuncio: Il corpo di Zico". Nessuno può lasciare Cactus Gulch.' },
-    { id: 's3', time: '19:30 – 20:15', title: 'Discussioni, borseggi e Scena del crimine', desc: 'Fase iniziale di chiacchiere e intrighi. Mostra il documento "La scena del crimine" a chiunque chieda di esaminare il corpo di Zico nelle stalle.' },
-    { id: 's4', time: '20:15', title: 'Arriva la diligenza (breve pausa bar)', desc: 'Consegna la Lettera dello sceriffo Giustini a Daniele Beltempo (o Abele Baldi) e la carta oggetto Gonna a Lucia Caldoni (da parte di Caterina).' },
-    { id: 's5', time: '20:20', title: 'Telegrafo riparato', desc: 'Annuncia che il telegrafo funziona e comunica l\'orario della sentenza. Chi invia un telegramma riceverà la risposta dopo 10 minuti (avvia il timer!).' },
-    { id: 's6', time: '20:20 – 21:00', title: 'La tensione sale (nessuna morte!)', desc: 'Uso abilità, ricatti e tentativi di screditare il giudice Paoloni. Se Paoloni viene screditato, avvisa subito Daniele Beltempo/Abele Baldi che dovrà emettere la sentenza.' },
-    { id: 's7', time: '21:00', title: 'Viene emessa la sentenza — Via libera alle morti!', desc: 'Il giudice (o lo sceriffo/vice) assegna Fat Bull Range. Subito dopo annuncia: restano 50 minuti di gioco e DA QUESTO MOMENTO i personaggi possono morire!' },
-    { id: 's8', time: '21:50', title: 'Avviso ultimi 10 minuti', desc: 'Avvisa tutto il saloon che mancano 10 minuti allo scadere del tempo per chiudere accordi e vendette.' },
-    { id: 's9', time: '22:00 – 22:30', title: 'Fine del gioco, Soluzione e Premi', desc: 'Leggi "Annuncio: Fine del gioco", chiedi a tutti di indicare insieme il colpevole, fai leggere "La soluzione" a Daniele Beltempo, poni le domande finali e assegna i premi simbolici.' }
-  ];
 
   // Utility
   function esc(str) {
@@ -803,7 +876,6 @@
       const todayIso = toLocalISO(new Date());
       const cleaned = cleanDateList(stateGuest.dateDisponibili || []);
       stateGuest.dateDisponibili = cleaned;
-      // Mantiene selezionate tutte le date future (evita conteggi "fantasma" di date già passate)
       selectedDates = new Set(cleaned.filter(d => d >= todayIso));
       selectedRsvp = ['SI', 'NO', 'FORSE'].includes(stateGuest.risposta) ? stateGuest.risposta : 'SI';
       renderGuestPage();
@@ -827,17 +899,20 @@
           <div class="eyebrow" style="color:var(--green);">🔓 Cassaforte Aperta dal Barista</div>
           <h2 style="justify-content:center;border:none;margin:6px 0;">Il tuo Libretto Segreto è pronto!</h2>
           <p style="margin-top:0;">Contiene la tua storia personale, gli obiettivi, le abilità speciali, il tuo <strong>Segreto</strong> e il tuo <strong>Indizio</strong>.</p>
-          <div class="btn-row" style="justify-content:center;">
-            <a class="btn gold" href="${esc(g.linkPdfCompleto)}" target="_blank" rel="noopener">📜 Apri / Scarica il Libretto Completo (PDF)</a>
+          <div class="secret-alert">
+            <strong>🤫 ATTENZIONE — DOCUMENTO SUPER SEGRETO:</strong><br>
+            Non mostrarlo e non parlarne con <strong>nessuno</strong> prima della serata — <strong>nemmeno con il tuo partner, fidanzato/a, coniuge o amici</strong>! Leggilo da solo/a: basta uno spoiler per rovinare il gioco (e a Cactus Gulch potreste persino essere nemici!).
           </div>
-          <p class="small-muted" style="margin-top:12px;"><strong>Regola d'oro:</strong> non rivelare a nessuno i dettagli del tuo libretto prima dell'inizio della serata!</p>
+          <div class="btn-row" style="justify-content:center;">
+            <button type="button" class="btn gold" onclick="openSecretBookletModal()">📜 Apri / Scarica il Libretto Completo (PDF)</button>
+          </div>
         </div>
       `
       : `
         <div class="card vault-locked">
           <div class="eyebrow">🔒 Cassaforte Sigillata</div>
           <h2 style="justify-content:center;border:none;margin:6px 0;">Libretto Segreto del Personaggio</h2>
-          <p style="margin:0;">Il PDF completo del tuo personaggio (con obiettivi, segreti e abilità) verrà sbloccato dal Barista qui su questa stessa pagina non appena la data sarà confermata.</p>
+          <p style="margin:0;">Il PDF completo del tuo personaggio (con obiettivi, segreti e abilità) verrà sbloccato dal Barista qui su questa stessa pagina non appena la data sarà confermata. <strong>Quando sarà aperto, andrà letto rigorosamente da soli</strong> (senza condividerlo nemmeno con partner o amici!).</p>
           ${g.linkPdfAnteprima ? `
             <div class="btn-row" style="justify-content:center;">
               <a class="btn secondary" href="${esc(g.linkPdfAnteprima)}" target="_blank" rel="noopener">📄 Scarica Anteprima Iniziale (PDF)</a>
@@ -950,6 +1025,39 @@
 
     renderCalendar();
     updateRsvpUI();
+  }
+
+  // Modal Giuramento di Segretezza
+  function openSecretBookletModal() {
+    if (!stateGuest || !stateGuest.linkPdfCompleto) return;
+    const cb = document.getElementById('secretOathCheckbox');
+    const link = document.getElementById('btnOpenSecretPdf');
+    if (cb) cb.checked = false;
+    if (link) {
+      link.href = stateGuest.linkPdfCompleto;
+      link.classList.add('disabled-link');
+    }
+    document.getElementById('secretBookletModal').classList.add('open');
+  }
+
+  function closeSecretBookletModal() {
+    document.getElementById('secretBookletModal').classList.remove('open');
+  }
+
+  function toggleSecretBookletBtn() {
+    const cb = document.getElementById('secretOathCheckbox');
+    const link = document.getElementById('btnOpenSecretPdf');
+    if (link) link.classList.toggle('disabled-link', !(cb && cb.checked));
+  }
+
+  function handleSecretPdfClick(e) {
+    const cb = document.getElementById('secretOathCheckbox');
+    if (!cb || !cb.checked) {
+      e.preventDefault();
+      return false;
+    }
+    setTimeout(closeSecretBookletModal, 200);
+    return true;
   }
 
   function setRsvp(val) {
@@ -1136,7 +1244,6 @@
         return;
       }
       sessionStorage.setItem('saloon_admin_pw', adminPassword);
-      // Normalizza sempre le date ricevute
       if (Array.isArray(res.guests)) {
         res.guests.forEach(g => {
           g.dateDisponibili = cleanDateList(g.dateDisponibili || []);
@@ -1319,7 +1426,7 @@
             ${isGlobalOpen
               ? `<span class="badge si" style="margin-left:6px;">🔓 SBLOCCATI PER TUTTI</span>`
               : `<span class="badge no" style="margin-left:6px;">🔒 BLOCCATI (SOLO ANTEPRIMA)</span>`}
-            <div class="small-muted" style="margin-top:4px;">Quando attivi lo sblocco, tutti gli invitati in modalità AUTO vedranno subito il pulsante per il PDF completo.</div>
+            <div class="small-muted" style="margin-top:4px;">Quando attivi lo sblocco, tutti gli invitati in modalità AUTO vedranno subito il pulsante per il PDF completo (protetto dal Giuramento di Segretezza).</div>
           </div>
           <button class="btn ${isGlobalOpen ? 'secondary' : 'green'}" onclick="toggleGlobalPdf(${!isGlobalOpen})">
             ${isGlobalOpen ? '🔒 Richiudi Cassaforte' : '🔓 Sblocca PDF per tutti'}
@@ -1434,7 +1541,6 @@
     document.getElementById('roleModalSub').textContent = `Codice QR: ${g.codice} · Stato: ${g.risposta}`;
     document.getElementById('roleModalFeedback').innerHTML = '';
 
-    // Popola menu scambio con tutti gli altri invitati
     const sel = document.getElementById('roleSwapSelect');
     sel.innerHTML = guests
       .map((other, i) => ({ other, i }))
@@ -1442,7 +1548,6 @@
       .map(x => `<option value="${x.i}">${esc(x.other.nomeInvitato)} — ${esc(x.other.personaggio)} (${esc(x.other.risposta)})</option>`)
       .join('');
 
-    // Popola campi modifica/sostituzione
     document.getElementById('roleEditGuestName').value = g.nomeInvitato || '';
     document.getElementById('roleResetRsvpCheck').checked = false;
     document.getElementById('roleEditChar').value = g.personaggio || '';
@@ -1915,7 +2020,7 @@
     if (waTemplate === 'sollecito') {
       msg = `Ciao ${g.nomeInvitato}! 🤠 Il Barista del Silver Dollar Saloon aspetta ancora la tua risposta per la cena con delitto Way Out West!\n\nApri il tuo link personale e seleziona i giorni in cui ci sei:\n${url}`;
     } else if (waTemplate === 'sblocco') {
-      msg = `Ciao ${g.nomeInvitato}! 🔓 La cassaforte del Silver Dollar Saloon è APERTA!\n\nLa data confermata è: ${dataTxt}.\nApri il tuo link personale per scaricare il libretto segreto di ${g.personaggio} (e aggiungerla al calendario). Mi raccomando: acqua in bocca sui segreti fino alla serata! 🤫\n${url}`;
+      msg = `Ciao ${g.nomeInvitato}! 🔓 La cassaforte del Silver Dollar Saloon è APERTA!\n\nLa data confermata è: ${dataTxt}.\nApri il tuo link personale per scaricare il libretto segreto di ${g.personaggio} (e aggiungerla al calendario).\n\n🤫 *SUPER SEGRETO:* aprilo e leggilo *da solo/a*! Non mostrarlo e non parlarne con nessuno prima della serata — nemmeno con il tuo partner o i tuoi amici! 😉\n${url}`;
     } else {
       msg = `Ciao ${g.nomeInvitato}! 🤠 Sei ufficialmente invitato/a al Silver Dollar Saloon di Cactus Gulch (1884) per la cena con delitto *Way Out West*!\n\nApri il tuo invito personale per scoprire il tuo personaggio, i consigli per il costume e segnare i giorni in cui puoi esserci:\n${url}`;
     }
@@ -1923,8 +2028,140 @@
   }
 
   // =========================================================================
-  // REGIA SERATA (TIMERS PERSISTENTI + SCALETTA DEL BARISTA)
+  // REGIA SERATA MODULARE (10–14 GIOCATORI + TIMERS PERSISTENTI)
   // =========================================================================
+  function detectModulesFromAdminData() {
+    const guests = (adminData && adminData.guests) || [];
+    const hasActive = regex => guests.some(g => regex.test(g.personaggio || '') && g.risposta !== 'NO');
+    return {
+      abele: hasActive(/abele\s*baldi/i),
+      caterina: hasActive(/caterina\s*calamita/i),
+      trePiume: hasActive(/tre\s*piume/i),
+      sunLi: hasActive(/sun\s*li/i)
+    };
+  }
+
+  function getRegiaModules() {
+    try {
+      const raw = localStorage.getItem('saloon_regia_modules');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            abele: !!parsed.abele,
+            caterina: !!parsed.caterina,
+            trePiume: !!parsed.trePiume,
+            sunLi: !!parsed.sunLi
+          };
+        }
+      }
+    } catch (_) {}
+    return detectModulesFromAdminData();
+  }
+
+  function saveRegiaModules(mods) {
+    try { localStorage.setItem('saloon_regia_modules', JSON.stringify(mods)); } catch (_) {}
+  }
+
+  function toggleRegiaModule(key) {
+    const mods = getRegiaModules();
+    mods[key] = !mods[key];
+    saveRegiaModules(mods);
+    renderRegiaTab(document.getElementById('adminTabContent'));
+  }
+
+  function syncRegiaModulesFromGuests() {
+    const mods = detectModulesFromAdminData();
+    saveRegiaModules(mods);
+    renderRegiaTab(document.getElementById('adminTabContent'));
+  }
+
+  function buildRegiaSteps(m) {
+    const totalPlayers = 10 + (m.abele ? 1 : 0) + (m.caterina ? 1 : 0) + (m.trePiume ? 1 : 0) + (m.sunLi ? 1 : 0);
+    const lawLead = m.abele ? 'Abele Baldi' : 'Daniele Beltempo';
+
+    const briefingExtra = m.abele
+      ? ` Ricorda nel briefing l'elenco dei ${totalPlayers} presenti (l'abilità "Facciamo due chiacchiere" vale solo per loro) e il limite di 3 arresti TOTALI condivisi tra Abele Baldi e Daniele Beltempo.`
+      : ` Ricorda nel briefing l'elenco dei ${totalPlayers} presenti (l'abilità "Facciamo due chiacchiere" vale solo per loro) e che gli assenti vanno ignorati.`;
+
+    const diligenzaDesc =
+      `Consegna la Lettera dello sceriffo Giustini a ${lawLead} e la carta oggetto Gonna a ` +
+      (m.caterina
+        ? `Caterina Calamita (perché la consegni lei a Lucia Caldoni).`
+        : `Lucia Caldoni (spiegandole che gliela manda la sua amica Caterina).`);
+
+    const telegrafoDesc = m.abele
+      ? `Annuncia che il telegrafo è riparato e comunica l'orario della sentenza. Raccogli i telegrammi (Clemente, Milo, Abele): suggerisci ad Abele di includere la descrizione della cicatrice così la risposta "SAULO GIANNINI È UN SICARIO..." sarà subito chiara. Consegna le risposte dopo 10 minuti (avvia il timer!).`
+      : `Annuncia che il telegrafo è riparato e comunica l'orario della sentenza. Chi invia un telegramma (Clemente, Milo, Daniele) riceverà la risposta dopo 10 minuti (avvia il timer!).`;
+
+    const tensioneDesc =
+      `Uso abilità, ricatti e tentativi di screditare il giudice Paoloni. Se Paoloni viene screditato, avvisa subito ${lawLead} che dovrà emettere la sentenza.` +
+      (m.sunLi ? ` Se Sun Li, Lucia o la legge organizzano il salvataggio di Pan Choi a casa di Zico (o se Scaltro viene arrestato), gestiscilo con sasso-carta-forbice o un buon piano e conferma l'esito dopo 5–10 min.` : '');
+
+    const sentenzaDesc =
+      `La sentenza su Fat Bull Range è emessa da Giovanni Paoloni (oppure da ${lawLead} se il giudice è stato screditato). Subito dopo annuncia: restano 50 minuti di gioco e DA QUESTO MOMENTO i personaggi possono morire!`;
+
+    const extraQuestions = [];
+    if (m.caterina) extraQuestions.push('"Chi aveva un amore segreto con Elia?" → Caterina Calamita');
+    if (m.sunLi) extraQuestions.push('"Chi era nascosto in casa di Zico e minacciato da Scaltro?" → Pan Choi (marito di Sun Li)');
+
+    const soluzioneDesc =
+      `Leggi "Annuncio: Fine del gioco", fai indicare a tutti insieme il colpevole e consegna "La soluzione"` +
+      (m.abele || m.caterina ? ` (versione aggiornata a pag. 4 del Kit 14${m.caterina ? ', che cita anche Caterina tra i testimoni' : ''})` : ` (pag. 15 di Carte e Materiali)`) +
+      ` da far leggere a ${lawLead}. Poni le domande finali (ricordando che i pistoleri prezzolati in sala erano due: Scaltro Lepri ed Elia Enfasi/Giacomo Caldoni` +
+      (extraQuestions.length ? `; in più: ${extraQuestions.join(' · ')}` : '') +
+      `) e assegna i premi simbolici.`;
+
+    return [
+      { id: 's1', time: '19:00 – 19:30', title: `Arrivo ospiti (${totalPlayers} buste), foto e briefing`, desc: `Consegna le ${totalPlayers} buste e fai accomodare per fazione (Abitanti, Forestieri, Nativi). Concedi almeno 20 minuti di lettura e scatta le foto costume prima di iniziare!${briefingExtra}` },
+      { id: 's2', time: '19:30', title: 'Inizio del gioco — Annuncio: Il corpo di Zico', desc: 'Sali metaforicamente sul bancone e leggi ad alta voce "Annuncio: Il corpo di Zico". Nessuno può lasciare Cactus Gulch.' },
+      { id: 's3', time: '19:30 – 20:15', title: 'Discussioni, borseggi e Scena del crimine', desc: 'Fase iniziale di chiacchiere e intrighi. Mostra il documento "La scena del crimine" a chiunque chieda di esaminare il corpo di Zico nelle stalle.' },
+      { id: 's4', time: '20:15', title: 'Arriva la diligenza (breve pausa bar)', desc: diligenzaDesc },
+      { id: 's5', time: '20:20', title: 'Telegrafo riparato', desc: telegrafoDesc },
+      { id: 's6', time: '20:20 – 21:00', title: 'La tensione sale (nessuna morte!)', desc: tensioneDesc },
+      { id: 's7', time: '21:00', title: 'Viene emessa la sentenza — Via libera alle morti!', desc: sentenzaDesc },
+      { id: 's8', time: '21:50', title: 'Avviso ultimi 10 minuti', desc: 'Avvisa tutto il saloon che mancano 10 minuti allo scadere del tempo per chiudere accordi e vendette.' },
+      { id: 's9', time: '22:00 – 22:30', title: 'Fine del gioco, Soluzione e Premi', desc: soluzioneDesc }
+    ];
+  }
+
+  function buildEnvelopeSummaryHtml(m) {
+    const poisonHolder = m.trePiume ? 'Tre Piume' : 'Cerva Veloce';
+    const notes = [];
+
+    if (m.abele) {
+      notes.push(`<strong>Abele Baldi (ON):</strong> Busta $25 + 6° Revolver (Kit pag. 2) + Kit pronto soccorso opzionale. <strong>Togli</strong> i 2 foglietti originali di pag. 10 (Daniele, Scaltro) e usa quelli del Kit 14 pag. 3.`);
+    } else {
+      notes.push(`<strong>Abele Baldi (OFF):</strong> Inserisci i 2 foglietti originali di pag. 10 di <em>Carte e Materiali</em> in <strong>Daniele Beltempo</strong> e <strong>Scaltro Lepri</strong> (fondo $500, lettera, telegramma e soluzione tornano a Daniele).`);
+    }
+
+    if (m.caterina) {
+      notes.push(`<strong>Caterina Calamita (ON):</strong> Busta $15 (nessun oggetto iniziale) + foglietti del Kit 14 pag. 3 che la citano (Daniele, Lucia, Biagia, Elia).`);
+    } else {
+      notes.push(`<strong>Caterina Calamita (OFF):</strong> Nessuna busta. Alle 20:15 la Gonna va direttamente a Lucia.`);
+    }
+
+    if (m.trePiume) {
+      notes.push(`<strong>Tre Piume (ON):</strong> Busta $1 + <strong>sposta Semi di wawambe e Semi di yerba buena</strong> da Cerva Veloce a Tre Piume! <strong>Togli</strong> i 2 foglietti originali di pag. 11 (Cerva Veloce, Giovanni) e usa quelli del Kit 14 pag. 3 (Cerva Veloce, Giovanni, Biagia, Milo).`);
+    } else {
+      notes.push(`<strong>Tre Piume (OFF):</strong> Lascia <em>Semi di wawambe</em> e <em>Semi di yerba buena</em> a <strong>Cerva Veloce</strong> e inserisci i 2 foglietti originali di pag. 11 in <strong>Cerva Veloce</strong> e <strong>Giovanni Paoloni</strong>.`);
+    }
+
+    if (m.sunLi) {
+      notes.push(`<strong>Sun Li (ON):</strong> Busta $5 (nessun oggetto iniziale) + foglietti del Kit 14 pag. 3 che la citano (Abele, Lucia, Scaltro).`);
+    } else {
+      notes.push(`<strong>Sun Li (OFF):</strong> Togli busta e riferimenti su Pan Choi nei foglietti.`);
+    }
+
+    return `
+      <ul class="small-muted" style="padding-left:18px;margin-bottom:8px;">
+        ${notes.map(n => `<li style="margin-bottom:5px;">${n}</li>`).join('')}
+        <li><strong>Veleno & Antidoto in questa partita:</strong> <em>Semi di wawambe</em> (veleno) e <em>Semi di yerba buena</em> (unico antidoto) sono in mano a <strong>${poisonHolder}</strong>; <em>Pillole avvelenate</em> in mano a <strong>Scaltro Lepri</strong>.</li>
+        <li><strong>Stampa denaro:</strong> 2 copie di pag. 12 ($1 e $5) + 3 copie di pag. 13 ($10 e $50) = $600 totali (copre fino a tutti i 14 giocatori per $469 con resto per il Barista).</li>
+      </ul>
+    `;
+  }
+
   function loadSavedTimers() {
     try {
       const arr = JSON.parse(localStorage.getItem('saloon_regia_timers') || '[]');
@@ -1935,9 +2172,7 @@
   }
 
   function saveTimers() {
-    try {
-      localStorage.setItem('saloon_regia_timers', JSON.stringify(regiaTimers));
-    } catch (_) {}
+    try { localStorage.setItem('saloon_regia_timers', JSON.stringify(regiaTimers)); } catch (_) {}
   }
 
   function getSavedChecks() {
@@ -2035,8 +2270,11 @@
   function renderRegiaTab(container) {
     if (!container) return;
     const checks = getSavedChecks();
+    const mods = getRegiaModules();
+    const totalPlayers = 10 + (mods.abele ? 1 : 0) + (mods.caterina ? 1 : 0) + (mods.trePiume ? 1 : 0) + (mods.sunLi ? 1 : 0);
+    const steps = buildRegiaSteps(mods);
 
-    const stepsHtml = REGIA_STEPS.map(st => {
+    const stepsHtml = steps.map(st => {
       const isChecked = !!checks[st.id];
       return `
         <label class="check-item ${isChecked ? 'checked' : ''}">
@@ -2050,6 +2288,46 @@
     }).join('');
 
     container.innerHTML = `
+      <div class="card">
+        <h2>
+          <span>🧩 Configurazione Partita (${totalPlayers} Giocatori)</span>
+          <button class="btn secondary sm" onclick="syncRegiaModulesFromGuests()">↻ Rileva da lista invitati</button>
+        </h2>
+        <p class="small-muted" style="margin:0;">
+          Accendi o spegni i 4 personaggi modulari del Kit 14: scaletta, consegne della diligenza, buste e promemoria si aggiornano automaticamente.
+        </p>
+        <div class="mod-grid">
+          <label class="mod-toggle ${mods.caterina ? 'active' : ''}">
+            <input type="checkbox" ${mods.caterina ? 'checked' : ''} onchange="toggleRegiaModule('caterina')">
+            <div>
+              <strong>Caterina Calamita</strong> <span class="badge">${mods.caterina ? 'ON' : 'OFF'}</span>
+              <div class="small-muted">11° · Cameriera (Gonna & testimone)</div>
+            </div>
+          </label>
+          <label class="mod-toggle ${mods.trePiume ? 'active' : ''}">
+            <input type="checkbox" ${mods.trePiume ? 'checked' : ''} onchange="toggleRegiaModule('trePiume')">
+            <div>
+              <strong>Tre Piume</strong> <span class="badge">${mods.trePiume ? 'ON' : 'OFF'}</span>
+              <div class="small-muted">12° · Sciamano (sposta semi veleno/cura)</div>
+            </div>
+          </label>
+          <label class="mod-toggle ${mods.sunLi ? 'active' : ''}">
+            <input type="checkbox" ${mods.sunLi ? 'checked' : ''} onchange="toggleRegiaModule('sunLi')">
+            <div>
+              <strong>Sun Li</strong> <span class="badge">${mods.sunLi ? 'ON' : 'OFF'}</span>
+              <div class="small-muted">13° · Migrante (trama Pan Choi)</div>
+            </div>
+          </label>
+          <label class="mod-toggle ${mods.abele ? 'active' : ''}">
+            <input type="checkbox" ${mods.abele ? 'checked' : ''} onchange="toggleRegiaModule('abele')">
+            <div>
+              <strong>Abele Baldi</strong> <span class="badge">${mods.abele ? 'ON' : 'OFF'}</span>
+              <div class="small-muted">14° · Sceriffo (lettera, sentenza, soluzione)</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
       <div class="card highlight">
         <h2>⏱️ Cronometri Rapidi del Barista</h2>
         <div style="max-width:420px;margin-bottom:10px;">
@@ -2061,6 +2339,7 @@
           <button class="btn sm" onclick="addRegiaTimer(10, 'Svenimento / Veleno (10m)')">☠️ 10 min · Svenimento / Veleno</button>
           <button class="btn secondary sm" onclick="addRegiaTimer(5, 'Arresto pre-sentenza (5m)')">⛓️ 5 min · Arresto pre-sentenza</button>
           <button class="btn secondary sm" onclick="addRegiaTimer(15, 'Arresto post-sentenza (15m)')">⛓️ 15 min · Arresto post-sentenza</button>
+          ${mods.sunLi ? `<button class="btn secondary sm" onclick="addRegiaTimer(7, 'Salvataggio Pan Choi (7m)')">🏮 7 min · Salvataggio Pan Choi</button>` : ''}
           <button class="btn green sm" onclick="addRegiaTimer(50, 'Climax post-sentenza (50m)')">⚖️ 50 min · Post-sentenza</button>
         </div>
         <div id="regiaTimersBox"></div>
@@ -2068,28 +2347,28 @@
 
       <div class="card">
         <h2>
-          <span>📜 Scaletta Ufficiale della Serata</span>
+          <span>📜 Scaletta della Serata (${totalPlayers} Giocatori)</span>
           <button class="btn secondary sm" onclick="resetRegiaChecks()">Azzera spunte</button>
         </h2>
         ${stepsHtml}
       </div>
 
       <div class="card">
-        <h2>🧠 Promemoria Regole Critiche (10 vs 14 giocatori)</h2>
+        <h2>🧠 Promemoria Buste & Regole Critiche</h2>
+        <details open>
+          <summary>Checklist Buste, Denaro e Foglietti Aggiuntivi (${totalPlayers} Giocatori)</summary>
+          ${buildEnvelopeSummaryHtml(mods)}
+        </details>
         <details>
-          <summary>Combattimento, Veleno, Cure e Arresti</summary>
+          <summary>Combattimento, Duelli (Tiro di precisione), Veleno, Cure e Arresti</summary>
           <ul class="small-muted" style="padding-left:18px;margin-bottom:0;">
             <li><strong>Svenimento:</strong> chi perde a sasso-carta-forbice contro un'arma resta seduto 10 minuti. Curabile subito col <em>Kit di pronto soccorso</em>. Prima della sentenza si riprende comunque dopo 10 min; dopo la sentenza muore se non curato (consegna <em>Con il tuo ultimo respiro!</em>).</li>
-            <li><strong>Veleno:</strong> toglie subito tutte le abilità; si cura <em>solo</em> con i semi di <em>yerba buena</em>. Prima della sentenza uccide 10 minuti dopo la sentenza; dopo la sentenza uccide in 10 minuti.</li>
+            <li><strong>Duello "Mezzogiorno di fuoco":</strong> fino a 3 prove di sasso-carta-forbice. <strong>Regola Tiro di precisione:</strong> chi possiede <em>Tiro di precisione</em> colpisce l'avversario anche in caso di pareggio; se la possiedono entrambi, sul pareggio si feriscono e svengono tutti e due!</li>
+            <li><strong>Veleno:</strong> toglie subito tutte le abilità; si cura <em>solo</em> con i semi di <em>yerba buena</em> (in mano a <strong>${mods.trePiume ? 'Tre Piume' : 'Cerva Veloce'}</strong>). Prima della sentenza uccide 10 minuti dopo la sentenza; dopo la sentenza uccide in 10 minuti.</li>
+            <li><strong>Arresti:</strong> max <strong>3 arresti totali</strong> in tutta la serata${mods.abele ? ' (<strong>condivisi</strong> tra Abele Baldi e Daniele Beltempo)' : ' (effettuati da Daniele Beltempo)'}. Senza prove convincenti: rilascio dopo 5 min pre-sentenza o 15 min post-sentenza.</li>
             <li><strong>Borseggio:</strong> il ladro barra l'uso e indica vittima + oggetto (o max $50); il Barista preleva discretamente l'oggetto dalla vittima (o uno a caso se manca).</li>
             <li><strong>Mappa autentica del filone d'argento:</strong> unisce <em>Roccia delle Tre Dita</em> (Lucia) + <em>Burrone del Cane Morto</em> (Daniele). Le altre due metà (Biagia e Elia) compongono la mappa falsa.</li>
           </ul>
-        </details>
-        <details>
-          <summary>Attenzione ai 4 foglietti "Informazioni aggiuntive"</summary>
-          <p class="small-muted" style="margin-bottom:0;">
-            I 4 foglietti extra (per Daniele Beltempo, Scaltro Lepri, Cerva Veloce e Giovanni Paoloni) servono <strong>solo nell'edizione da 10 giocatori</strong> (quando mancano Abele Baldi e Tre Piume). Se giochi con l'edizione estesa da 14 giocatori che include anche Abele, Caterina, Tre Piume e Sun Li, <strong>non inserirli</strong> nelle buste!
-          </p>
         </details>
       </div>
     `;
